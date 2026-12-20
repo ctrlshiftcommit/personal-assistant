@@ -1,6 +1,9 @@
+import { TaskTools } from './Planner'
+import { violation, cloneTask } from './planning'
+import type { Patch } from './schema'
 import notices from '../NOTICE.txt?raw'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronRight, X, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, X, Trash2 } from 'lucide-react'
 import {
   advice,
   categories,
@@ -52,11 +55,15 @@ export function Dialog({
   )
 }
 export function TaskEditor({
+  s,
+  patch,
   draft,
   date,
   save,
   remove,
 }: {
+  s: Data
+  patch: Patch
   draft?: Task
   date: string
   save: (t: Task) => void
@@ -80,7 +87,8 @@ export function TaskEditor({
       className="fields"
       onSubmit={(e) => {
         e.preventDefault()
-        if (t.title.trim()) save({ ...t, title: t.title.trim(), sample: false })
+        if (t.title.trim() && !violation(t, s))
+          save({ ...t, title: t.title.trim(), sample: false })
       }}
     >
       <label>
@@ -142,6 +150,13 @@ export function TaskEditor({
           </select>
         </label>
       </div>
+      <TaskTools
+        {...{ s, t, change }}
+        template={() => {
+          patch({ templates: [...s.templates, cloneTask(t, t.day)] })
+          alert('Template saved')
+        }}
+      />
       <button className="primary" disabled={!t.title.trim()}>
         Save task
       </button>
@@ -230,7 +245,6 @@ export function Preferences({
   s,
   patch,
   page,
-  show,
   apiKey,
   setKey,
 }: {
@@ -356,14 +370,6 @@ export function Preferences({
           onChange={(e) => patch({ user: e.target.value })}
         />
       </label>
-      <button className="between" onClick={() => show('Coach personality')}>
-        Coach personality
-        <ChevronRight />
-      </button>
-      <button className="between" onClick={() => show('Customize home')}>
-        Customize home
-        <ChevronRight />
-      </button>
       {(
         [
           [
@@ -395,30 +401,32 @@ export function Preferences({
           <small>{info}</small>
         </div>
       ))}
-      <details>
-        <summary>Optional Groq chat</summary>
-        <p>
-          Leave blank for offline coaching. When enabled, chat requests send
-          your message, coach name, tone settings and next task title and
-          duration to Groq. Notes, reviews and prior messages stay here. Your
-          key is kept in memory until reload.
-        </p>
-        <label>
-          Session API key
-          <input
-            type="password"
-            autoComplete="off"
-            placeholder="gsk_…"
-            value={apiKey}
-            onChange={(e) => setKey(e.target.value.trim())}
-          />
-        </label>
-        {apiKey && (
-          <button className="link" onClick={() => setKey('')}>
-            Disconnect
-          </button>
-        )}
-      </details>
+      {s.prefs.provider === 'Groq' && (
+        <details>
+          <summary>Optional Groq chat</summary>
+          <p>
+            Leave blank for offline coaching. When enabled, chat requests send
+            your message, coach name, tone settings and next task title and
+            duration to Groq. See Privacy & backups for context sharing options.
+            Your key is kept in memory until reload.
+          </p>
+          <label>
+            Session API key
+            <input
+              type="password"
+              autoComplete="off"
+              placeholder="gsk_…"
+              value={apiKey}
+              onChange={(e) => setKey(e.target.value.trim())}
+            />
+          </label>
+          {apiKey && (
+            <button className="link" onClick={() => setKey('')}>
+              Disconnect
+            </button>
+          )}
+        </details>
+      )}
       <details>
         <summary>Open-source licenses</summary>
         <p style={{ fontSize: 13 }}>{notices}</p>

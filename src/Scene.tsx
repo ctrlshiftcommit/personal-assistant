@@ -1,17 +1,87 @@
-import { useRef, useEffect } from 'react'
+import { useState, useRef, useEffect } from 'react'
 
-export function Scene({ phase }: { phase: string }) {
+import type { Prefs } from './schema'
+export function Scene({ phase, p }: { phase: string; p: Prefs }) {
+  const [live, report] = useState('')
+  const enabled = p.sky !== 'Time' && p.weather === 'Live'
+  const weather = p.sky === 'Time' ? 'Clear' : enabled ? live : p.weather
+  const actual = p.sky === 'Weather' ? 'afternoon' : phase
+  const season = Math.floor(
+    ((new Date().getMonth() + 1 + (p.southern ? 6 : 0)) % 12) / 3,
+  )
+  useEffect(() => {
+    if (
+      !enabled ||
+      !p.latitude ||
+      !p.longitude ||
+      !(Math.abs(+p.latitude) <= 90 && Math.abs(+p.longitude) <= 180)
+    ) {
+      report('')
+      return
+    }
+    const controller = new AbortController()
+    async function fetchWeather() {
+      try {
+        const r = await fetch(
+          'https://api.open-meteo.com/v1/forecast?latitude=' +
+            (+p.latitude).toFixed(2) +
+            '&longitude=' +
+            (+p.longitude).toFixed(2) +
+            '&current=weather_code',
+          { signal: controller.signal },
+        )
+        const code = (await r.json()).current.weather_code
+        report(
+          code >= 95
+            ? 'Storm'
+            : (code >= 71 && code <= 77) || code >= 85
+              ? 'Snow'
+              : code >= 51
+                ? 'Rain'
+                : code >= 2
+                  ? 'Cloudy'
+                  : 'Clear',
+        )
+      } catch {
+        if (!controller.signal.aborted) report('')
+      }
+    }
+    void fetchWeather()
+    const id = setInterval(fetchWeather, 3600000)
+    return () => {
+      controller.abort()
+      clearInterval(id)
+    }
+  }, [enabled, p.latitude, p.longitude])
+
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = ref.current!
-    const observer = new ResizeObserver(() => paint(canvas, phase))
+    const observer = new ResizeObserver(() =>
+      paint(canvas, actual, weather, season, p.southern),
+    )
     observer.observe(canvas)
     return () => observer.disconnect()
-  }, [phase])
-  return <canvas className="scenery" ref={ref} aria-hidden="true" />
+  }, [actual, weather, season, p.southern])
+  return (
+    <>
+      <canvas className="scenery" ref={ref} aria-hidden="true" />
+      {enabled && (
+        <small className="forecast">
+          {live || 'Weather unavailable'} · Open-Meteo
+        </small>
+      )}
+    </>
+  )
 }
 
-function paint(el: HTMLCanvasElement, phase: string) {
+function paint(
+  el: HTMLCanvasElement,
+  phase: string,
+  weather: string,
+  season: number,
+  southern: boolean,
+) {
   const ratio = Math.min(window.devicePixelRatio || 1, 2)
   const w = el.clientWidth,
     h = el.clientHeight
@@ -102,7 +172,46 @@ function paint(el: HTMLCanvasElement, phase: string) {
   }
   glow(x, y, r * 4, r * 4, night ? '#d0e6ff5e' : '#fff4d76e')
   glow(x, y, r * 1.55, r * 1.55, '#fffee575')
-  disc(x, y, r, night ? '#f4f4ff' : '#fff5d9')
+  if (night) {
+    // Fraction of the mean synodic month since the new moon on 6 January 2000.
+    let age =
+      ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000 / 29.530588853) %
+      1
+    if (southern) age = 1 - age
+    disc(x, y, r, '#666884')
+    for (let b = -r; b < r; b += 0.5) {
+      const radius = Math.sqrt(r * r - b * b),
+        terminator = Math.cos(age * 2 * Math.PI) * radius
+      rect(
+        '#fffbe8',
+        x + (age < 0.5 ? terminator : -radius),
+        y + b,
+        radius - terminator,
+        1,
+      )
+    }
+  } else disc(x, y, r, '#fff5d9')
+  if (weather && weather !== 'Clear') {
+    for (let i = 0; i < 60; i++)
+      glow(
+        rand() * w,
+        (0.16 + rand() * 0.35) * h,
+        120,
+        27,
+        weather === 'Storm' ? '#27283ec9' : '#c4bedccc',
+      )
+    if (weather === 'Storm') {
+      c.strokeStyle = '#fffbff'
+      c.lineWidth = 1.7
+      c.beginPath()
+      c.moveTo(x + r, y)
+      c.lineTo(x - r, y + r)
+      c.lineTo(x, y + r)
+      c.lineTo(x - r, y + 3 * r)
+      c.stroke()
+    }
+  }
+
   // Layered ridges with progressively coarser silhouettes and individual pines.
   const tree = (a: number, b: number, height: number, color: string) => {
     c.fillStyle = color
@@ -275,6 +384,48 @@ function paint(el: HTMLCanvasElement, phase: string) {
       (0.16 + rand() * 0.64) * (1 - 0.74 * k) * h,
       '#0d1022',
     )
+  }
+  rect(['#89cfff11', '#52e7af0a', '#ffd27109', '#ff86361b'][season])
+  if (['Rain', 'Snow', 'Storm'].includes(weather)) {
+    const snow = weather === 'Snow'
+    for (let i = 0; i < w * 0.53; i++) {
+      const a = rand() * w,
+        b = rand() * h
+      if (snow) disc(a, b, 0.5 + rand() * 1.8, '#ffffffe0')
+      else {
+        c.strokeStyle = '#deebff65'
+        c.beginPath()
+        c.moveTo(a, b)
+        c.lineTo(a - 3, b + 8 + rand() * 8)
+        c.stroke()
+      }
+    }
+    c.save()
+    c.translate(w * 0.81, h * 0.78)
+    c.scale(mobile ? 0.78 : 1, mobile ? 0.78 : 1)
+    c.fillStyle = '#161629'
+    c.fillRect(-6, -30, 5, 30)
+    c.fillRect(3, -30, 5, 30)
+    disc(0, -55, 7, '#efc1a7')
+    c.fillStyle = '#efad62'
+    c.beginPath()
+    c.moveTo(-7, -49)
+    c.lineTo(7, -49)
+    c.lineTo(12, -19)
+    c.lineTo(-12, -19)
+    c.fill()
+    if (!snow) {
+      rect('#161629', 8, -71, 2, 42)
+      c.fillStyle = '#e67d7e'
+      c.beginPath()
+      c.ellipse(9, -64, 30, 16, 0, Math.PI, 2 * Math.PI)
+      c.fill()
+    } else {
+      disc(0, -60, 8, '#a94f5f')
+      disc(0, -68, 3, 'white')
+      rect('#c46162', -9, -51, 18, 5)
+    }
+    c.restore()
   }
   const shade = c.createLinearGradient(0, 0, w, 0)
   shade.addColorStop(0, '#0d1023db')

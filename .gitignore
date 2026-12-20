@@ -4,3 +4,7 @@ build/
 *.jks
 *.keystore
 .env*
+*.luma
+*.apk
+*.idsig
+__pycache__/

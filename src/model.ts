@@ -1,3 +1,4 @@
+import { extras, type Extras, type Message } from './schema.ts'
 export const categories = [
   'Work',
   'Health',
@@ -15,6 +16,13 @@ export type Task = {
   done: boolean
   sample?: boolean
   movedFrom?: string
+  after?: string
+  important?: boolean
+  urgent?: boolean
+  demanding?: boolean
+  goal?: string
+  steps?: { label: string; done: boolean }[]
+  completedAt?: number
 }
 export type Review = { win: string; obstacle: string; change: string }
 export const styles = ['Quick start', 'Full session', 'Short sprint'] as const
@@ -35,7 +43,7 @@ export const personality = {
   Directness: 55,
   Detail: 45,
 }
-export type Data = {
+export type Data = Extras & {
   name: string
   named: boolean
   user: string
@@ -49,7 +57,7 @@ export type Data = {
   reviews: Record<string, Review>
   focus?: Focus
   snooze: Record<string, number>
-  messages: { role: 'user' | 'assistant'; content: string }[]
+  messages: Message[]
   notes: { id: string; text: string; day: string }[]
   outcomes: { id: string; style: Style; success: boolean }[]
 }
@@ -94,6 +102,7 @@ export function createData(now: Date): Data {
   ]
   if (base >= 660) sample[0][0] = 'Walk outside'
   return {
+    ...extras(),
     name: 'Luma',
     named: false,
     user: '',
@@ -135,6 +144,8 @@ export const lengthOf = (t: Task, style: Style) =>
     t.minutes,
     style === 'Quick start' ? 5 : style === 'Short sprint' ? 15 : t.minutes,
   )
+export const blocked = (t: Task, tasks: Task[]) =>
+  !!t.after && tasks.some((x) => x.id === t.after && !x.done)
 export function priority(tasks: Task[], now: number) {
   const open = tasks.filter((t) => !t.done)
   const pending = open.some((t) => !t.sample)
@@ -151,6 +162,7 @@ export function dueTask(s: Data, now: Date) {
   return forDay(s, dayKey(now)).find(
     (t) =>
       !t.done &&
+      !blocked(t, s.tasks) &&
       !t.sample &&
       startOf(t) <= +now &&
       startOf(t) + t.minutes * 60000 > +now &&
@@ -160,7 +172,10 @@ export function dueTask(s: Data, now: Date) {
 export function promptFor(s: Data, now: Date) {
   if (!s.proactive) return
   const tasks = forDay(s, dayKey(now))
-  const task = priority(tasks, +now)
+  const task = priority(
+    tasks.filter((t) => !blocked(t, s.tasks)),
+    +now,
+  )
   if (
     task &&
     !task.sample &&
@@ -232,8 +247,29 @@ export function finish(s: Data, success: boolean): Data {
   return {
     ...s,
     focus: undefined,
+    sessions:
+      task && !task.sample && Number.isFinite(f.start)
+        ? [
+            ...s.sessions,
+            {
+              id: uid(),
+              task: task.id,
+              title: task.title,
+              category: task.category,
+              day: dayKey(new Date(f.start)),
+              minutes:
+                Math.round(
+                  Math.max(0, Math.min(Date.now(), f.end) - f.start) / 600,
+                ) / 100,
+              start: f.start,
+              success,
+            },
+          ]
+        : s.sessions,
     tasks: s.tasks.map((t) =>
-      t.id === f.taskId && success ? { ...t, done: true } : t,
+      t.id === f.taskId && success
+        ? { ...t, done: true, completedAt: Date.now() }
+        : t,
     ),
     outcomes: track
       ? [...s.outcomes, { id: uid(), style: f.style, success }].slice(-30)
@@ -254,6 +290,7 @@ export function saveReview(
       carry.includes(t.id) &&
       !s.tasks.some((other) => other.movedFrom === t.id),
   )
+  const ids = new Map(moved.map((t) => [t.id, uid()]))
   return {
     ...s,
     reviews: { ...s.reviews, [day]: review },
@@ -262,7 +299,8 @@ export function saveReview(
       ...moved.map((t) => ({
         ...t,
         day: shift(day, 1),
-        id: uid(),
+        id: ids.get(t.id)!,
+        after: ids.get(t.after ?? '') ?? t.after,
         movedFrom: t.id,
       })),
     ],
@@ -275,4 +313,16 @@ export function rename(text: string) {
       /^(?:please )?(?:name yourself|call yourself|your name is)\s+(.{1,24}?)\s*[!.]?$/i,
     )?.[1]
     .trim()
+}
+export function breakMinutes(s: Data) {
+  const recent = s.sessions.slice(-5)
+  if (!s.adaptive || !recent.length) return 5
+  const minutes = recent.reduce((n, e) => n + e.minutes, 0) / recent.length
+  return Math.min(
+    15,
+    Math.max(
+      3,
+      Math.round(minutes / 5) + recent.filter((e) => !e.success).length,
+    ),
+  )
 }

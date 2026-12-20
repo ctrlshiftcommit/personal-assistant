@@ -2,25 +2,17 @@
 
 ## Project state
 
-The previous chat reported a local v0.23 Android commit at `463d844`. The available GitHub repository and Cloud checkout only had the initial README at `9c9e07d`. This standalone 0.24 preview reconstructs the five described v0.23 flows from that handoff and adds the five items below. There is no migration from the earlier app. If the original source becomes available, compare both codebases and preserve the original package, signing setup, stored data and provider integrations when porting changes.
+The 0.25 preview builds on standalone commit `8e56488`. The original local v0.23 code at `463d844` was unavailable. Preserve the existing preview application ID and signing setup. Check [the feature guide](features.md) for paths and limitations across all 90 roadmap entries.
 
-Keep future iterations to about five features at a time. Do not assume changes were pushed. See the README for build instructions.
+The request for this iteration covers the full roadmap and supersedes the earlier five-feature batch preference. The user requested a GitHub push for this build. See the README for the build and testing workflow.
 
-## Five additions
+## Implementation
 
-- **02** · A canvas orb animates while idle, composing a message, waiting for a response and showing a reply. These states are visual. Voice input and output are separate future work.
-- **10** · Reorder and hide sections on Now. The first visible section gets more space on wide screens. First use brings naming to the top of the phone layout.
-- **11** · Adjust firmness, empathy, humor, directness and detail with a local preview. These values affect offline suggestions and the optional Groq instruction.
-- **13** · Local suggestions use session outcomes to rank a full session, a five-minute start and a fifteen-minute sprint. Samples never train the ranking. Settings can pause it.
-- **19** · In-app prompts respond to due work, missed starts, a session midpoint and the evening review. Each can be dismissed. Check-ins can also be switched off globally.
-
-## Handoff notes
-
-- The reconstructed flows are a time-aware home, coach naming by prompt or chat, monthly calendar, OLED focus, and private review with optional carry-forward. The product name remains Luma when its coach is renamed.
-- The web UI lives in `src`. `src/model.ts` holds date and coaching logic. `android/MainActivity.java` loads the bundled page inside a WebView. The offline rules, optional single-message Groq requests, and basic Insights and Memory views are foundations for future work.
-- Verify on a physical device, especially system bars, back navigation, keyboard resizing, vibration, timer recovery and storage. The browser tests mock Groq. Check live provider interoperability before relying on it.
-- The original user deferred weather and moon phases. Later, offer time, weather or both as scene inputs. Consider an illustrated character with an umbrella in rain, winter clothing in snow, clouds, lightning, sun and an accurate lunar phase. Keep location optional.
-- Candidates for a future batch include the interactive memory graph, approval-based rescheduling, task breakdown, minimum viable day and occasional time-debt summaries.
+- The shared React app lives in `src`. `schema.ts` defines preview extensions and migration. `model.ts`, `planning.ts`, `actions.ts`, `records.ts` and `intelligence.ts` hold the main behavior.
+- The Android wrapper in `android` loads the bundled page, handles sharing and voice, and provides opt-in device integrations. `Monitor.java` runs foreground routines. `Actions.java` contains notification summaries, the widget and Quick Settings tiles.
+- Keep active monitoring explicit and dismissible. Test on a physical phone before distribution, including Android restrictions, background behavior, app lock, speech, usage statistics, location and Bluetooth.
+- Validate external providers with test credentials before relying on them. The automated browser tests simulate provider replies. Review online weather and speech service disclosures before testing those features.
+- Keep signing keys, personal records, backups and private configuration out of Git.
 
 ## Original roadmap
 
