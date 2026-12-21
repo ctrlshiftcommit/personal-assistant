@@ -1,3 +1,4 @@
+import { system } from '../src/prompt.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -7,7 +8,6 @@ import {
   forDay,
   finish,
   recommend,
-  advice,
   dueTask,
   priority,
   saveReview,
@@ -107,11 +107,11 @@ test('review copies only selected unfinished items, with no duplicate on resave'
   assert.equal(forDay(reviewed, today).length, 4)
   assert.equal(reviewed.reviews[today].win, 'B')
 })
-test('each personality control affects offline guidance', () => {
+test('each personality control changes the provider prompt', () => {
   const s = state()
   for (const k in s.personality) {
     const response = (value) =>
-      advice(
+      system(
         { ...s, personality: { ...s.personality, [k]: value } },
         s.tasks[0],
         true,

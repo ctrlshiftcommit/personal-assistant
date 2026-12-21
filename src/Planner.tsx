@@ -1,7 +1,7 @@
 import { clock } from './model'
 import { minute, bounds } from './planning'
 import { useState } from 'react'
-import { ArrowRight, Plus, X } from 'lucide-react'
+import { ArrowRight, Plus, X } from './icons'
 import { type Data, type Task, forDay, shift, localDay } from './model'
 import {
   cloneTask,

@@ -1,6 +1,6 @@
 {
   "name": "luma-companion",
-  "version": "0.25.0-dev",
+  "version": "0.26.0-dev",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,6 @@
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "@tesseract.js-data/eng": "^1.0.0",
-    "lucide-react": "^0.577.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tesseract.js": "^6.0.1"

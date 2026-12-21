@@ -17,6 +17,9 @@ def run(page,address):
     page.set_default_timeout(5000)
     page.goto(address + '/index.html')
     def click(name):
+        if name in ['Now','Timeline','Coach','Insights','Memory']:
+            page.get_by_role('button',name='Open menu',exact=True).click()
+            return page.get_by_role('dialog').get_by_role('navigation').get_by_role('button',name=name,exact=True).click()
         page.get_by_role('button',name=name,exact=True).click()
     def saved():
         return page.evaluate("JSON.parse(localStorage.getItem('luma.companion.v1'))")
@@ -30,16 +33,18 @@ def run(page,address):
         click('Capture')
         page.get_by_label('Capture text').fill(text)
         click('Save '+kind)
-    click('Keep Luma')
-    click('Clear sample tasks')
-    click('Remove')
+
+    click('Continue')
+    click('Continue')
+    click('Use planner without AI')
+    assert saved()['tasks']==[]
     click('Memory')
     capture('My city is Pune','fact')
     click('Capture')
     page.get_by_label('Capture text').fill('My city is Mumbai')
     click('Archive previous and use new fact')
     capture('See Mumbai this week','thought')
-    click('Graph')
+    page.get_by_label('Memory view').select_option('Graph')
     expect(page.get_by_label('Memory connections')).to_be_visible()
     assert len(saved()['entries'])==3 and saved()['entries'][-1]['archived']
     click('Capture')
@@ -99,7 +104,7 @@ def run(page,address):
     for width in (320,390,768,1024,1440):
         page.set_viewport_size({'width':width,'height':844})
         for name in ('Now','Insights','Memory','Timeline','Coach'):
-            page.get_by_role('navigation').get_by_role('button',name=name,exact=True).click()
+            click(name)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,name)
     assert all(url.startswith((address+'/', 'blob:', 'data:')) for url in requests), requests
     if address.startswith('https:'):

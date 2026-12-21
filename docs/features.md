@@ -1,4 +1,4 @@
-# Luma 0.25 feature guide
+# Luma 0.26 feature guide
 
 This guide maps the supplied roadmap to the preview. Descriptions cover the implemented scope. Device permissions, speech services and external AI providers need separate runtime checks.
 
@@ -14,10 +14,10 @@ This guide maps the supplied roadmap to the preview. Descriptions cover the impl
 | 08 | Typography controls | Appearance adjusts font, size, weight, spacing and task density. |
 | 09 | Distraction-free mode | Tap play for a black timer. Automatic focus runs on Now for due personal tasks. |
 | 10 | Customizable home screen | Customize home reorders and hides sections. |
-| 11 | Personality engine | Coach personality has five sliders and a live example. |
+| 11 | Personality engine | Five sliders map named levels to readable model instructions. Inspect the prompt or test a sample with the active provider. |
 | 12 | Custom assistant identity | Name the coach on first use or by chat. Studio adjusts voice, speaking rate and orb hue. |
 | 13 | Adaptive coaching | Focus outcomes rank short starts, sprints and full sessions. Insights explains the ranking. |
-| 14 | Emotional check-ins | Coach recognizes common English expressions of fatigue, frustration and overload. It offers a check-in, never a diagnosis. |
+| 14 | Emotional check-ins | Connected chat asks the model to adapt to fatigue and distress. Ordinary messages are sent to the provider without mood keyword overrides. |
 | 15 | Conversation branching | Use Branch below a message and select conversations from the dropdown. |
 | 16 | AI disagreement | Enable challenges in Studio for a local pushback prompt and connected coaching guidance. |
 | 17 | Multiple coaching modes | Studio offers general, personal trainer, productivity, study and finance modes. |
@@ -83,14 +83,14 @@ This guide maps the supplied roadmap to the preview. Descriptions cover the impl
 | 77 | Meal and hydration tracking | Log meals and water in chat or Capture. Configure in-app reminder intervals and times under Rules. |
 | 78 | Personal journal | Memory → Journal supports private writing and optional reflection in the current chat. |
 | 79 | Universal command palette | Search or Ctrl/Cmd + K exposes destinations, primary actions, task operations and record search. |
-| 80 | AI-controlled settings | Coach accepts direct setting changes and validates connected model proposals. Changes need approval. Permissions and secrets stay manual. |
-| 81 | Provider manager | Models & usage supports Groq, OpenRouter, Gemini, Ollama and custom compatible endpoints. |
+| 80 | AI-controlled settings | Coach accepts slash-prefixed setting changes and validates connected model proposals. Changes need approval. Permissions and secrets stay manual. |
+| 81 | Provider manager | Onboarding and Models & usage test Groq, OpenRouter, Gemini, Ollama and custom compatible endpoints. Optionally remember a key with Android Keystore. |
 | 82 | API usage monitor | View recorded requests, reported tokens, 429 counts and cost estimates based on user-entered rates. |
 | 83 | Model routing | Choose separate chat and summary models in Models & usage. |
 | 84 | Offline request queue | Enable the failed-message queue and retry manually when connected. |
 | 85 | Biometric app lock | Android app lock uses the system biometric or device-credential prompt. It also hides external task details. |
 | 86 | Privacy center | Privacy & backups lists local data categories, provider context and optional disclosures. |
 | 87 | Undo history | History restores the state before any of the latest 20 in-session changes. It cannot undo external requests. |
-| 88 | Settings search | Settings search indexes panels and related terms. Core toggles are also directly accessible. |
+| 88 | Settings search | Settings groups assistant, workspace and device controls. Search by name or related terms. Core toggles live under Profile & focus. |
 | 89 | Automation builder | Rules & automations combines a trigger, condition and approved reminder, task or capture. Runs at most once per day in app. |
 | 90 | Personal rules engine | Personal rules support before and after scheduling windows by title or category. Other instructions guide connected models. |

@@ -1,7 +1,7 @@
+import { Connection, PromptPreview } from './Setup'
 import { useEffect, useRef, useState } from 'react'
-import { SlidersHorizontal, Mic, MicOff, GitBranch, Shield } from 'lucide-react'
+import { SlidersHorizontal, Mic, MicOff, GitBranch, Shield } from './icons'
 import {
-  advice,
   dayKey,
   lengthOf,
   recommend,
@@ -12,13 +12,10 @@ import {
 } from './model'
 import {
   context,
-  system,
-  services,
   route,
   command,
   modelSetting,
   enabled,
-  localAdvice,
   request,
 } from './intelligence'
 import { modes, type Shared, type Message, type Open } from './schema'
@@ -102,7 +99,7 @@ export function Chat({
   async function send(text: string) {
     if (busy) return
     silence()
-    const name = rename(text)
+    const name = text.endsWith('?') ? undefined : rename(text)
     const history: Message[] = [
       ...messages,
       { role: 'user', content: text, date: today },
@@ -114,8 +111,16 @@ export function Chat({
     const controller = new AbortController()
     active.current = controller
     const timeout = setTimeout(() => controller.abort(), 40000)
-    const local = incognito ? undefined : command(s, text, today)
+    // Connected conversation takes precedence over pattern matching. Only explicit
+    // device commands and renames bypass the model.
+    const local =
+      incognito || (connected && !text.startsWith('/'))
+        ? undefined
+        : command(s, text.replace(/^\//, ''), today)
+    let source = 'On device',
+      failed = false
     const contextItems = context(s, incognito)
+    const endpoint = route(s.prefs).url
     let answer: string,
       why = 'Local response based on your message.'
     if (name && !incognito) {
@@ -129,10 +134,8 @@ export function Chat({
           ? 'Change applied.'
           : 'Kept the previous value.'
         : local.reply
-      if (/energy right now/.test(answer))
-        why =
-          'I noticed words suggesting low energy or frustration. You can choose whether the suggestion fits.'
-    } else if (connected) {
+    } else if (connected && !text.startsWith('/')) {
+      source = s.prefs.provider + ' · ' + route(s.prefs).model
       const result = await request(
         s,
         apiKey,
@@ -141,10 +144,20 @@ export function Chat({
         main,
         incognito,
         false,
-        s.prefs.context ? messages : [],
+        incognito || s.prefs.history
+          ? messages.filter((m, i) => {
+              const reply = m.role === 'assistant' ? m : messages[i + 1]
+              return (
+                reply?.source === source &&
+                !reply.failed &&
+                reply.endpoint === endpoint
+              )
+            })
+          : [],
       )
       clearTimeout(timeout)
       if (active.current !== controller) return
+      failed = result.failed
       answer = result.answer
       if (!incognito) {
         const current = latest.current
@@ -153,10 +166,16 @@ export function Chat({
         }
         const proposal = modelSetting(current, answer, today)
         if (proposal) {
+          source = 'On device'
           if (confirm(proposal.reply)) {
             Object.assign(changes, proposal.change)
-            answer = 'Updated your preferences.'
-          } else answer = 'Kept your previous preferences.'
+            answer = 'Saved. ' + proposal.reply.replace(/\?$/, '.')
+          } else answer = 'Cancelled. Nothing was saved.'
+        }
+        if (!proposal && /^LUMA_/.test(answer)) {
+          source = 'On device'
+          answer =
+            'I couldn’t validate that change against your settings and schedule. Nothing was saved.'
         }
         if (result.failed && s.prefs.queue) {
           changes.queue = [
@@ -182,23 +201,28 @@ export function Chat({
             'Approved memories supplied · ' +
             (contextItems.join(' / ') || 'none'))
     } else {
-      answer = localAdvice(s, text, incognito ? undefined : main)
-      why =
-        'Offline guidance · ' +
-        s.prefs.mode +
-        '. ' +
-        (incognito
-          ? 'No saved task or memories used.'
-          : 'Suggestions use your current task, tone and ' +
-            (s.adaptive
-              ? s.outcomes.length + ' focus outcomes.'
-              : 'default timer.') +
-            ' No memory records used.')
+      failed = true
+      answer = connected
+        ? 'Unknown device command. Remove the slash to ask your model.'
+        : 'AI is disconnected. Connect a model to chat, or use a command like “Add task Read at 18:00”.'
+      why = 'No message was sent to a provider.'
     }
     clearTimeout(timeout)
-    save([...history, { role: 'assistant', content: answer, date: today, why }])
+    save([
+      ...history,
+      {
+        role: 'assistant',
+        content: answer,
+        date: today,
+        why,
+        source,
+        failed,
+        endpoint: source === 'On device' ? undefined : endpoint,
+      },
+    ])
     wait(false)
-    speak(answer)
+    if (failed) talk(false)
+    else speak(answer)
   }
   const sendRef = useRef(send)
   sendRef.current = send
@@ -310,8 +334,8 @@ export function Chat({
                   : voice
                     ? 'Listening…'
                     : connected
-                      ? s.prefs.provider
-                      : 'Offline coach'}
+                      ? s.prefs.provider + ' · ' + route(s.prefs).model
+                      : 'Planner only'}
             </small>
           </div>
         </div>
@@ -363,11 +387,48 @@ export function Chat({
         </button>
       </div>
       <div className="log" role="log" ref={log}>
-        <p>{incognito ? 'What’s on your mind?' : advice(s, main)}</p>
+        {!connected && !messages.length && (
+          <div className="emptyChat">
+            <h3>Connect an AI model</h3>
+            <p>Only local planner commands work offline.</p>
+            <button className="primary" onClick={() => open('Models & usage')}>
+              Connect AI
+            </button>
+          </div>
+        )}
+        {connected && !messages.length && (
+          <div className="emptyChat">
+            <Orb />
+            <h2>{incognito ? 'Temporary chat' : 'Ask ' + s.name}</h2>
+            <small>
+              {incognito
+                ? 'This conversation disappears when you leave.'
+                : s.prefs.mode + ' · ' + s.prefs.provider}
+            </small>
+          </div>
+        )}
         {messages.map((m, i) => (
           <div key={i} className={'bubble ' + m.role}>
             <p>{m.content}</p>
             <div className="inline">
+              {m.source && (
+                <small>
+                  {m.failed ? 'Request failed · ' : ''}
+                  {m.source}
+                </small>
+              )}
+              {m.failed &&
+                connected &&
+                i === messages.length - 1 &&
+                messages[i - 1]?.role === 'user' && (
+                  <button
+                    className="link"
+                    disabled={busy}
+                    onClick={() => send(messages[i - 1].content)}
+                  >
+                    Retry
+                  </button>
+                )}
               {!incognito && (
                 <button
                   aria-label={'Branch after message ' + (i + 1)}
@@ -400,19 +461,26 @@ export function Chat({
         {busy && <p>…</p>}
       </div>
       {hint && <small>{hint}</small>}
+      {!connected && !!messages.length && (
+        <button className="link" onClick={() => open('Models & usage')}>
+          Connect AI <span>· Local commands only</span>
+        </button>
+      )}
       <div className="actions">
         {!incognito && main && (
           <button className="primary" onClick={() => focus(main, true)}>
             Focus · {lengthOf(main, recommend(s))} min
           </button>
         )}
-        <button
-          className="secondary"
-          disabled={busy}
-          onClick={() => send('What’s next?')}
-        >
-          What’s next?
-        </button>
+        {connected && (
+          <button
+            className="secondary"
+            disabled={busy}
+            onClick={() => send('What’s next?')}
+          >
+            What’s next?
+          </button>
+        )}
         {speaker && <button onClick={silence}>Interrupt</button>}
         <button
           className="icon"
@@ -434,11 +502,22 @@ export function Chat({
           {voice ? <MicOff /> : <Mic />}
         </button>
       </div>
-      <CoachInput name={s.name} send={send} disabled={busy} listen={type} />
+      <CoachInput
+        name={s.name}
+        offline={!connected}
+        send={send}
+        disabled={busy}
+        listen={type}
+      />
     </section>
   )
 }
-export function Studio({ s, patch }: Shared) {
+export function Studio({
+  s,
+  patch,
+  main,
+  apiKey,
+}: Shared & { main?: Task; apiKey: string }) {
   const p = s.prefs
   const set = (prefs: Partial<typeof p>) => patch({ prefs: { ...p, ...prefs } })
   return (
@@ -502,15 +581,10 @@ export function Studio({ s, patch }: Shared) {
           onChange={(e) => set({ instructions: e.target.value })}
         />
       </label>
-      <details>
-        <summary>Preview model instructions</summary>
-        <p>{system(s)}</p>
-      </details>
+      <PromptPreview {...{ s, patch, main, apiKey }} />
       <small>
-        Try “Set theme to Forest”, “Set empathy to 80”, “Add task Read at
-        18:00”, “Buy bread and milk”, “Spent 12 on lunch”, “I drank 250 ml
-        water”, or “Remember my city is Pune”. Local actions are disabled in
-        temporary chats.
+        Start a command with / to keep it on your device, for example “/add task
+        Read at 18:00”. Temporary chats disable actions.
       </small>
     </div>
   )
@@ -528,110 +602,65 @@ export function Models({
 }) {
   const p = s.prefs
   const set = (prefs: Partial<typeof p>) => patch({ prefs: { ...p, ...prefs } })
-  const r = route(p)
   return (
     <div className="fields">
-      <label>
-        Provider
-        <select
-          value={p.provider}
-          onChange={(e) => {
-            setKey('')
-            set({
-              provider: e.target.value,
-              endpoint: '',
-              model: '',
-              small: '',
-              inputPrice: 0,
-              outputPrice: 0,
-            })
-          }}
-        >
-          {Object.keys(services).map((k) => (
-            <option key={k}>{k}</option>
-          ))}
-        </select>
-      </label>
-      {['Custom', 'Ollama'].includes(p.provider) && (
-        <label>
-          Chat completions URL
-          <input
-            value={p.endpoint}
-            placeholder={r.url || 'https://…/v1/chat/completions'}
-            onChange={(e) => {
-              setKey('')
-              set({ endpoint: e.target.value })
-            }}
-          />
-        </label>
-      )}
-      <small>
-        {r.url} · Servers must allow browser requests. Use HTTPS or loopback
-        HTTP.
-      </small>
-      <label>
-        Provider key · session only
-        <input
-          type="password"
-          autoComplete="off"
-          value={apiKey}
-          onChange={(e) => setKey(e.target.value.trim())}
-        />
-      </label>
-      <label>
-        Chat model
-        <input
-          placeholder={r.model}
-          value={p.model}
-          onChange={(e) => set({ model: e.target.value })}
-        />
-      </label>
-      <label>
-        Summary model
-        <input
-          placeholder={route(p, true).model}
-          value={p.small}
-          onChange={(e) => set({ small: e.target.value })}
-        />
-      </label>
-      <div className="pair">
-        {(['inputPrice', 'outputPrice'] as const).map((k) => (
-          <label key={k}>
-            {k === 'inputPrice' ? 'Input' : 'Output'} $/M tokens
-            <input
-              type="number"
-              min="0"
-              value={p[k]}
-              onChange={(e) => set({ [k]: +e.target.value })}
-            />
-          </label>
-        ))}
-      </div>
-      <label className="switch">
-        <input
-          type="checkbox"
-          checked={p.context}
-          onChange={() => set({ context: !p.context })}
-        />
-        Include up to five approved memories and six recent messages
-      </label>
-      <label className="switch">
-        <input
-          type="checkbox"
-          checked={p.queue}
-          onChange={() => set({ queue: !p.queue })}
-        />
-        Save failed messages for manual retry
-      </label>
-      <button
-        className="secondary"
-        onClick={() => {
-          setKey('')
-          set({ provider: 'Groq', model: '', small: '', endpoint: '' })
+      <strong>
+        {apiKey
+          ? 'Active · ' + p.provider + ' / ' + route(p).model
+          : 'Planner only · AI disconnected'}
+      </strong>
+      <Connection
+        s={s}
+        apiKey={apiKey}
+        apply={(prefs, credential, usage) => {
+          setKey(credential)
+          patch({
+            prefs: {
+              ...p,
+              provider: prefs.provider,
+              endpoint: prefs.endpoint,
+              model: prefs.model,
+              small: prefs.small,
+              inputPrice: prefs.inputPrice,
+              outputPrice: prefs.outputPrice,
+            },
+            usage: [...s.usage, ...usage],
+          })
         }}
-      >
-        Return to offline coaching
-      </button>
+      />
+      <details>
+        <summary>Conversation privacy</summary>
+        <div className="fields">
+          <small>
+            Regular messages include your names, mode, instructions, rules and
+            next task. Temporary chats omit personal context and saved history.
+          </small>
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={p.history}
+              onChange={() => set({ history: !p.history })}
+            />
+            Use the last ten messages with this model
+          </label>
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={p.context}
+              onChange={() => set({ context: !p.context })}
+            />
+            Include up to five approved memories
+          </label>
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={p.queue}
+              onChange={() => set({ queue: !p.queue })}
+            />
+            Save failed messages for manual retry
+          </label>
+        </div>
+      </details>
       <h3>Requests · {s.usage.length}</h3>
       <small>
         {s.usage.reduce((n, u) => n + u.input + u.output, 0)} tokens ·{' '}

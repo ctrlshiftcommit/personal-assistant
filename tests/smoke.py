@@ -18,6 +18,9 @@ def check(browser, port, width):
     page.clock.install(time="2026-05-02T09:00:00Z")
     page.goto(f'http://127.0.0.1:{port}')
     def click(name):
+        if name in ['Now','Timeline','Coach','Insights','Memory']:
+            page.get_by_role('button',name='Open menu',exact=True).click()
+            return page.get_by_role('dialog').get_by_role('navigation').get_by_role('button',name=name,exact=True).click()
         page.get_by_role('button', name=name, exact=True).click()
     def fill(label, text):
         page.get_by_label(label, exact=True).fill(text)
@@ -26,10 +29,11 @@ def check(browser, port, width):
     def fits():
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     fits()
-    fill('Coach name', 'Nova')
-    click('Save coach name')
-    click('Clear sample tasks')
-    click('Remove')
+    fill('Assistant name', 'Nova')
+    click('Continue')
+    click('Continue')
+    click('Use planner without AI')
+    assert saved()['tasks']==[]
     click('Add task')
     fill('Task name', 'Write article')
     fill('Start time', '09:00')
@@ -42,7 +46,7 @@ def check(browser, port, width):
     page.reload()
     assert page.get_by_role('timer').inner_text().startswith('04:')
     click('Exit focus')
-    click('Start 5 min')
+    click('Start 5 min · Write article')
     click('Complete task')
     assert saved()['tasks'][0]['done']
     assert [o['style'] for o in saved()['outcomes']]==['Full session','Quick start']
@@ -65,7 +69,7 @@ def check(browser, port, width):
     page.get_by_role('checkbox',name='Daily review').uncheck()
     click('Close')
     click('Coach personality')
-    page.get_by_role('slider').first.fill('95')
+    page.get_by_role('slider').first.fill('100')
     click('Close')
     click('Coach')
     fill('Message coach','Name yourself Luna')
@@ -73,7 +77,7 @@ def check(browser, port, width):
     expect(page.get_by_text('Luna',exact=True)).to_be_visible()
     page.reload()
     assert saved()['name']=='Luna' and saved()['layout'][0]=='Coach'
-    assert saved()['personality']['Firmness']==95 and saved()['hidden']==['Daily review']
+    assert saved()['personality']['Firmness']==100 and saved()['hidden']==['Daily review']
     assert all(u.startswith('http://127.0.0.1:') for u in requests), requests
     sent=[]
     def mock(route):
@@ -81,8 +85,12 @@ def check(browser, port, width):
         route.fulfill(json={'choices':[{'message':{'content':'Mocked response'}}]})
     page.route('https://api.groq.com/**',mock)
     click('Settings')
-    page.get_by_text('Optional Groq chat').click()
-    fill('Session API key','fake-test-key')
+    page.get_by_text('Models & usage').click()
+    fill('API key','fake-test-key')
+    click('Test connection')
+    click('Save connection')
+    assert 'Nova' not in sent[0] and 'Write article' not in sent[0]
+    sent.clear()
     click('Close')
     fill('Message coach','Make a plan')
     click('Send')

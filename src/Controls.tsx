@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronRight, X } from 'lucide-react'
+import { ChevronRight, X } from './icons'
 import { native } from './native'
 import { encrypt, decrypt } from './backup'
 import { newRule } from './actions'
@@ -40,21 +40,29 @@ export function Links({
   actions = {},
   shared,
   settings = false,
+  status,
 }: {
   open: Open
   actions?: Record<string, () => void>
   shared: Shared
   settings?: boolean
+  status?: string
 }) {
   const [q, type] = useState('')
   const all = Object.fromEntries(
-    panels.filter((k) => k !== 'Commands').map((k) => [k, () => open(k)]),
+    panels
+      .filter(
+        (k) =>
+          k !== 'Commands' &&
+          (!settings || !['Capture', 'Planner', 'Goals'].includes(k)),
+      )
+      .map((k) => [k, () => open(k)]),
   )
   const extra: Record<string, string> = {
     'Coach personality':
       'name firmness empathy humor directness detail identity',
     'Customize home': 'order hide sections',
-    'Name, check-ins & focus':
+    'Profile & focus':
       'first name adaptive proactive OLED focus automatic check-ins coaching',
   }
   const found = Object.entries({ ...actions, ...all }).filter(([name]) =>
@@ -76,12 +84,57 @@ export function Links({
           if (e.key === 'Enter') found[0]?.[1]()
         }}
       />
-      {found.map(([name, action]) => (
-        <button key={name} className="between" onClick={action}>
-          {name}
-          <ChevronRight size={16} />
-        </button>
-      ))}
+      {settings
+        ? [
+            [
+              'Assistant',
+              'Models & usage',
+              'Coach personality',
+              'Coach studio',
+            ],
+            [
+              'Workspace',
+              'Profile & focus',
+              'Appearance',
+              'Customize home',
+              'Rules & automations',
+            ],
+            ['Device & data', 'Phone tools', 'Privacy & backups', 'History'],
+          ].map(([title, ...names]) => {
+            const rows = names.flatMap((name) =>
+              found.filter(([n]) => n === name),
+            )
+            return rows.length ? (
+              <section className="settingsGroup" key={title}>
+                <h3>{title}</h3>
+                {rows.map(([name, action]) => (
+                  <button key={name} className="between" onClick={action}>
+                    <span>
+                      {name}
+                      <small>
+                        {name === 'Models & usage'
+                          ? status
+                          : name === 'Coach personality'
+                            ? shared.s.name
+                            : name === 'Coach studio'
+                              ? shared.s.prefs.mode + ' · Prompt & voice'
+                              : name === 'Appearance'
+                                ? shared.s.prefs.theme
+                                : null}
+                      </small>
+                    </span>
+                    <ChevronRight size={16} />
+                  </button>
+                ))}
+              </section>
+            ) : null
+          })
+        : found.map(([name, action]) => (
+            <button key={name} className="between" onClick={action}>
+              {name}
+              <ChevronRight size={16} />
+            </button>
+          ))}
       {matches.map((x) => (
         <details key={x.id}>
           <summary>
@@ -369,7 +422,7 @@ export function Privacy({
       </p>
       <small>
         Local app storage is unencrypted. Biometric lock protects app access.
-        Session keys and temporary conversations are excluded from storage and
+        Device keys and temporary conversations are excluded from app data and
         exports.
       </small>
       <details>
@@ -381,8 +434,11 @@ export function Privacy({
           Connected chat includes your message, style, name, mode, instructions,
           rules and next task.{' '}
           {s.prefs.context
-            ? 'Up to five approved records and six recent messages are included.'
-            : 'Prior messages and approved memories are excluded.'}{' '}
+            ? 'Up to five approved records are included.'
+            : 'Approved memories are excluded.'}{' '}
+          {s.prefs.history
+            ? 'Up to ten recent messages with this model are included.'
+            : 'Chat history is off.'}{' '}
           Temporary chat omits tasks, personal rules, stored memories and saved
           history. Reports require a separate confirmation.
         </p>

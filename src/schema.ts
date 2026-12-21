@@ -41,6 +41,9 @@ export type Message = {
   content: string
   date?: string
   why?: string
+  source?: string
+  endpoint?: string
+  failed?: boolean
 }
 export const modes = [
   'General assistant',
@@ -93,6 +96,7 @@ export const defaults = {
   outputPrice: 0,
   queue: false,
   context: false,
+  history: true,
 }
 export type Prefs = typeof defaults
 export const triggers = [
@@ -156,6 +160,7 @@ export type Usage = {
 }
 export function extras() {
   return {
+    setupComplete: false,
     prefs: { ...defaults },
     phone: { ...phones },
     entries: [] as RecordItem[],

@@ -2,14 +2,14 @@
 
 ## Project state
 
-The 0.25 preview builds on standalone commit `8e56488`. The original local v0.23 code at `463d844` was unavailable. Preserve the existing preview application ID and signing setup. Check [the feature guide](features.md) for paths and limitations across all 90 roadmap entries.
+The 0.26 preview builds on 0.25 commit `a9edf7f`. It introduces first-run model setup, readable prompt controls, custom SVG icons, a navigation drawer and a native Android API client. The original local v0.23 code at `463d844` was unavailable. Preserve the existing preview application ID and signing setup. Check [the feature guide](features.md) for paths and limitations across all 90 roadmap entries.
 
-The request for this iteration covers the full roadmap and supersedes the earlier five-feature batch preference. The user requested a GitHub push for this build. See the README for the build and testing workflow.
+See the README for setup, privacy, build and testing details. Keep local screenshots out of version control.
 
 ## Implementation
 
-- The shared React app lives in `src`. `schema.ts` defines preview extensions and migration. `model.ts`, `planning.ts`, `actions.ts`, `records.ts` and `intelligence.ts` hold the main behavior.
-- The Android wrapper in `android` loads the bundled page, handles sharing and voice, and provides opt-in device integrations. `Monitor.java` runs foreground routines. `Actions.java` contains notification summaries, the widget and Quick Settings tiles.
+- The shared React app lives in `src`. Setup.tsx handles connection verification, prompt.ts builds model instructions and transport.ts selects browser or Android networking. `schema.ts` defines preview extensions and migration. `model.ts`, `planning.ts`, `actions.ts`, `records.ts` and `intelligence.ts` hold the main behavior.
+- ProviderHttp.java and ProviderKey.java handle Android provider requests and optional encrypted credentials. The Android wrapper in `android` loads the bundled page, handles sharing and voice, and provides opt-in device integrations. `Monitor.java` runs foreground routines. `Actions.java` contains notification summaries, the widget and Quick Settings tiles.
 - Keep active monitoring explicit and dismissible. Test on a physical phone before distribution, including Android restrictions, background behavior, app lock, speech, usage statistics, location and Bluetooth.
 - Validate external providers with test credentials before relying on them. The automated browser tests simulate provider replies. Review online weather and speech service disclosures before testing those features.
 - Keep signing keys, personal records, backups and private configuration out of Git.

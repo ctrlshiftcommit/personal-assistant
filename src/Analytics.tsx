@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from './icons'
 import { shift, forDay, localDay, type Data } from './model'
 import { total, debt } from './planning'
 import { period } from './records'
@@ -172,20 +172,19 @@ export function Analytics({
     <>
       <h1>Insights</h1>
       <div className="between">
-        <div className="chips">
-          {['Day', 'Week', 'Month', 'Year'].map((u) => (
-            <button
-              key={u}
-              aria-pressed={u === unit}
-              onClick={() => {
-                step(0)
-                choose(u)
-              }}
-            >
-              {u}
-            </button>
+        <select
+          className="period"
+          aria-label="Period"
+          value={unit}
+          onChange={(e) => {
+            step(0)
+            choose(e.target.value)
+          }}
+        >
+          {['Day', 'Week', 'Month', 'Year'].map((k) => (
+            <option key={k}>{k}</option>
           ))}
-        </div>
+        </select>
         <div className="inline">
           <button
             className="icon"

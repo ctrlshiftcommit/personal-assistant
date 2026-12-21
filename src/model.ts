@@ -201,44 +201,6 @@ export function promptFor(s: Data, now: Date) {
       label: 'Evening check-in',
     }
 }
-export function advice(s: Data, t?: Task, behind = false) {
-  const p = s.personality
-  if (!t)
-    return p.Empathy > 55
-      ? 'You have some space today. What would you like to make time for?'
-      : 'Choose one priority for today.'
-  const minutes = lengthOf(t, recommend(s))
-  const prefix = behind
-    ? p.Empathy >= 50
-      ? 'Plans change. Let’s reset. '
-      : 'This is overdue. '
-    : p.Empathy >= 65
-      ? 'One thing at a time. '
-      : ''
-  const action =
-    p.Directness > 60 ? 'Start' : p.Directness < 35 ? 'How about' : 'Let’s try'
-  const body =
-    action +
-    ' ' +
-    minutes +
-    ' min on “' +
-    t.title +
-    '”' +
-    (action === 'How about' ? '?' : '.')
-  return (
-    prefix +
-    body +
-    (p.Firmness >= 65
-      ? ' Stay with it until the timer ends.'
-      : p.Firmness < 30
-        ? ' You can adjust the goal as you go.'
-        : '') +
-    (p.Humor >= 50 ? ' Your notifications can survive the suspense.' : '') +
-    (p.Detail >= 55
-      ? ' Clear your space, pick the smallest first step and check in halfway.'
-      : '')
-  )
-}
 export function finish(s: Data, success: boolean): Data {
   const f = s.focus
   if (!f) return s

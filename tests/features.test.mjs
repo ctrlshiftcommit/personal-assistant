@@ -16,7 +16,6 @@ import {
   context,
   route,
   request,
-  localAdvice,
 } from '../src/intelligence.ts'
 import {
   categorize,
@@ -160,7 +159,7 @@ test('conversation capture parses financial, shopping, hydration and sleep recor
     'Paper',
   )
   assert.ok(command(s, 'Add task Read at 14:30', today).confirm)
-  assert.match(localAdvice(s, 'I am tired'), /energy/)
+  assert.equal(command(s, 'I am tired', today), undefined)
 })
 test('routine automations run once per day and adapt delays after dismissals', () => {
   const s = fresh()
@@ -223,4 +222,60 @@ test('provider setting proposals are allowlisted and require confirmation', asyn
     true,
   )
   assert.equal(command(s, 'Turn off auto focus', today).change.autoFocus, false)
+})
+
+test('task and memory proposals require review and leave the original data unchanged', async () => {
+  const { modelSetting } = await import('../src/intelligence.ts')
+  const s = fresh()
+  const initial = JSON.stringify(s)
+  const proposal = modelSetting(s, 'LUMA_TASK 2099-12-23 10:30 35 Walk', today)
+  assert.equal(proposal.confirm, true)
+  assert.equal(proposal.change.tasks.at(-1).minutes, 35)
+  assert.equal(
+    modelSetting(s, 'LUMA_TASK 2099-02-30 12:00 20 Lunch', today),
+    undefined,
+  )
+  assert.equal(
+    modelSetting(s, 'LUMA_TASK 2099-12-23 25:30 10 Walk', today),
+    undefined,
+  )
+  const memory = modelSetting(s, 'LUMA_REMEMBER I prefer mornings', today)
+  assert.equal(memory.confirm, true)
+  assert.equal(memory.change.entries[0].approved, false)
+  assert.equal(JSON.stringify(s), initial)
+})
+test('connection checks send no personal context and reject unsafe endpoints', async (t) => {
+  const s = fresh()
+  s.name = 'Private Name'
+  s.prefs.instructions = 'Private instructions'
+  s.prefs.provider = 'Custom'
+  s.prefs.model = 'demo'
+  s.prefs.endpoint = 'https://example.org/v1/chat/completions'
+  const call = t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    assert.doesNotMatch(opts.body, /Private/)
+    assert.equal(opts.redirect, 'error')
+    return Response.json({ choices: [{ message: { content: 'hello' } }] })
+  })
+  const check = () =>
+    request(
+      s,
+      'test',
+      'Hello',
+      new AbortController().signal,
+      undefined,
+      true,
+      false,
+      [],
+      true,
+    )
+  assert.equal((await check()).failed, false)
+  for (const endpoint of [
+    'https://example.org/?key=demo',
+    'http://example.org',
+    'https://foo:bar@example.org',
+  ]) {
+    s.prefs.endpoint = endpoint
+    assert.equal((await check()).failed, true)
+  }
+  assert.equal(call.mock.callCount(), 1)
 })

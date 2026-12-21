@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUp, ChevronLeft, ChevronRight, Trash2, Plus } from 'lucide-react'
+import { ArrowUp, ChevronLeft, ChevronRight, Trash2, Plus } from './icons'
 import {
   dayKey,
   localDay,
@@ -266,11 +266,13 @@ export function Memory({ s, today, patch }: Props & { patch: Patch }) {
 
 export function CoachInput({
   name,
+  offline,
   send,
   listen,
   disabled,
 }: {
   name: string
+  offline?: boolean
   send: (text: string) => void
   listen?: (active: boolean) => void
   disabled?: boolean
@@ -289,7 +291,7 @@ export function CoachInput({
     >
       <input
         value={text}
-        placeholder={'Ask ' + name + '…'}
+        placeholder={offline ? 'Enter a planner command…' : 'Ask ' + name + '…'}
         aria-label="Message coach"
         maxLength={2000}
         onChange={(e) => type(e.target.value)}

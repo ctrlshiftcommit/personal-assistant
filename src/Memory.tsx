@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Network, Plus, Search, ScanText, X } from 'lucide-react'
+import { Network, Plus, Search, ScanText, X } from './icons'
 import { kinds, type Kind, type RecordItem, type Shared } from './schema'
 import {
   categorize,
@@ -286,7 +286,7 @@ function Graph({ items }: { items: Result[] }) {
                 stroke="var(--purple)"
               />
               <text x={x} y={y + 4}>
-                {item.kind.slice(0, 3)}
+                {item.kind === 'Note' ? 'Note' : item.kind.slice(0, 3)}
               </text>
               <text x={x} y={y + 33}>
                 {item.text.slice(0, 14)}
@@ -400,21 +400,25 @@ export function Library({
           </button>
         )}
       </div>
-      <div className="chips">
-        {[
-          'Timeline',
-          'Graph',
-          'Biography',
-          'Summaries',
-          'Journal',
-          'Shopping',
-          'Archive',
-        ].map((k) => (
-          <button key={k} aria-pressed={tab === k} onClick={() => view(k)}>
-            {k === 'Graph' && <Network size={15} />}
-            {k}
-          </button>
-        ))}
+      <div className="viewPicker">
+        <Network size={18} />
+        <select
+          aria-label="Memory view"
+          value={tab}
+          onChange={(e) => view(e.target.value)}
+        >
+          {[
+            'Timeline',
+            'Graph',
+            'Biography',
+            'Summaries',
+            'Journal',
+            'Shopping',
+            'Archive',
+          ].map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
       </div>
       <div className="columns">
         <section className="block">

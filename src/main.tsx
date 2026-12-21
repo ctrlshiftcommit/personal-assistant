@@ -1,3 +1,7 @@
+import { Setup } from './Setup'
+import { route } from './intelligence'
+import { stored, remember } from './transport'
+import { Mark, Menu, VoiceMark, ChevronLeft } from './icons'
 import { Chat, Studio, Models } from './Chat'
 import { Planner, Goals } from './Planner'
 import { Library, Capture } from './Memory'
@@ -22,7 +26,6 @@ import {
   ListFilter,
   Sun,
   CalendarDays,
-  Sparkles,
   ChartNoAxesColumn,
   BookOpen,
   Settings,
@@ -40,10 +43,9 @@ import {
   Wind,
   X,
   Clock3,
-} from 'lucide-react'
+} from './icons'
 import {
   blocked,
-  advice,
   shift,
   breakMinutes,
   createData,
@@ -55,7 +57,6 @@ import {
   priority,
   promptFor,
   recommend,
-  rename,
   startOf,
   timeLabel,
   type Task,
@@ -69,6 +70,7 @@ import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource-variable/source-serif-4/wght.css'
 import './style.css'
 import './extra.css'
+import './design.css'
 
 declare global {
   interface Window {
@@ -77,7 +79,7 @@ declare global {
 }
 const tabs = ['Now', 'Timeline', 'Coach', 'Insights', 'Memory'] as const
 type Tab = (typeof tabs)[number]
-const navIcons = [Sun, CalendarDays, Sparkles, ChartNoAxesColumn, BookOpen]
+const navIcons = [Sun, CalendarDays, VoiceMark, ChartNoAxesColumn, BookOpen]
 const icons = {
   Health: Leaf,
   Work: BriefcaseBusiness,
@@ -88,6 +90,8 @@ const icons = {
 const storageKey = 'luma.companion.v1'
 type Popup =
   | Panel
+  | 'Menu'
+  | 'Profile & focus'
   | 'Settings'
   | 'Customize home'
   | 'Coach personality'
@@ -104,7 +108,7 @@ function load() {
   } catch {
     return { value: createData(new Date()), error: true }
   }
-  return { value: createData(new Date()), error: false }
+  return { value: { ...createData(new Date()), tasks: [] }, error: false }
 }
 function App() {
   const [initial] = useState(load)
@@ -123,7 +127,20 @@ function App() {
   const [sharedText, share] = useState('')
   const past = useRef<{ s: Data; label: string }[]>([])
   const before = useRef(s)
-  const [key, setKey] = useState('')
+  const [key, setKey] = useState(() =>
+    s.setupComplete ? stored(s.prefs.provider, route(s.prefs).url) : '',
+  )
+  const [fromSettings, backToSettings] = useState(false)
+  const modal = (p?: Popup) => {
+    backToSettings(false)
+    show(p)
+  }
+  const settingsPage = (p: Popup) => {
+    backToSettings(true)
+    show(p)
+  }
+  const dismissModal = () => modal(fromSettings ? 'Settings' : undefined)
+
   const [notice, flash] = useState('')
   const [chatSeed, seed] = useState('')
   const timer = useRef<number>(0)
@@ -133,6 +150,13 @@ function App() {
     tasks.filter((t) => !blocked(t, s.tasks)),
     now,
   )
+  const todayTask =
+    tab === 'Timeline'
+      ? priority(
+          forDay(s, today).filter((t) => !blocked(t, s.tasks)),
+          now,
+        )
+      : main
   const completed = tasks.filter((t) => t.done).length
   const check = promptFor(s, new Date(now))
   const pending =
@@ -147,8 +171,9 @@ function App() {
     show('Capture')
   }
   const focused = s.tasks.find((t) => t.id === s.focus?.taskId)
-  const behind = !!main && now >= startOf(main) + main.minutes * 60000
+
   const hour = new Date(now).getHours()
+  const setup = !s.setupComplete && !focused
   const phase =
     hour < 5 || hour >= 21
       ? 'night'
@@ -165,7 +190,7 @@ function App() {
     timer.current = window.setTimeout(() => flash(''), 2500)
   }
   const go = (page: Tab) => {
-    show(undefined)
+    modal()
     flash('')
     setTab(page)
     select(today)
@@ -229,7 +254,7 @@ function App() {
   useEffect(() => {
     const previous = before.current
     before.current = s
-    if (previous === s) return
+    if (previous === s || !previous.setupComplete) return
     const changed = (Object.keys(s) as (keyof Data)[]).filter(
       (k) => s[k] !== previous[k],
     )
@@ -241,7 +266,7 @@ function App() {
     run(triggersFor(previous, s))
   }, [s])
   useEffect(() => {
-    if (!s.focus) run()
+    if (!s.focus && s.setupComplete) run()
   }, [Math.floor(now / 60000), s.automations])
   useEffect(() => {
     const root = document.documentElement,
@@ -265,14 +290,19 @@ function App() {
   }, [s.prefs])
   useEffect(() => {
     const handle = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !s.focus) {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.key.toLowerCase() === 'k' &&
+        !s.focus &&
+        s.setupComplete
+      ) {
         e.preventDefault()
         show('Commands')
       }
     }
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
-  }, [s.focus])
+  }, [s.focus, s.setupComplete])
   useEffect(() => {
     const activeTasks = forDay(s, today).filter((t) => !t.sample)
     const current =
@@ -316,7 +346,7 @@ function App() {
       }
       if (k === 'image') capture('Document', undefined, text)
     }
-    native('ready')
+    if (!setup) native('ready')
   })
   const gesture = useRef({ x: 0, y: 0, at: 0 })
   const pointer = (e: React.TouchEvent) => {
@@ -362,7 +392,7 @@ function App() {
     }
   }, [!!s.focus, rest])
   useEffect(() => {
-    if (popup || tab !== 'Now' || rest || offer) return
+    if (setup || popup || tab !== 'Now' || rest || offer) return
     const due = dueTask(s, new Date(now))
     if (due)
       patch({
@@ -377,12 +407,13 @@ function App() {
   }, [s, popup, tab, now, rest, offer])
 
   useEffect(() => {
+    if (setup) return
     window.lumaBack = () => {
       if (rest) {
         pause(0)
       } else if (popup) {
         ;(document.activeElement as HTMLElement)?.blur()
-        show(undefined)
+        dismissModal()
       } else if (s.focus) set(finish(s, false))
       else if (tab !== 'Now') go('Now')
       else return false
@@ -392,6 +423,17 @@ function App() {
       delete window.lumaBack
     }
   })
+  if (setup)
+    return (
+      <Setup
+        s={s}
+        done={(data, credential) => {
+          set(data)
+          setKey(credential)
+          go(credential ? 'Coach' : 'Now')
+        }}
+      />
+    )
   if (rest) {
     const left = Math.max(0, Math.ceil((rest - now) / 1000))
     return (
@@ -653,11 +695,18 @@ function App() {
   }
   const open = (p: Panel) => (p === 'Capture' ? capture() : show(p))
   const coach = (
-    <section className={s.named ? 'coachCard' : 'coachCard intro'}>
+    <section className="coachCard">
       <div className="between">
         <button className="coachName" onClick={() => go('Coach')}>
           <Orb />
-          <h2>{s.name}</h2>
+          <div>
+            <h2>{s.name}</h2>
+            <small>
+              {key
+                ? s.prefs.provider + ' · ' + route(s.prefs).model
+                : 'Planner only'}
+            </small>
+          </div>
         </button>
         <button
           aria-label="Coach personality"
@@ -667,30 +716,18 @@ function App() {
           <SlidersHorizontal />
         </button>
       </div>
-      {!s.named ? (
-        <Naming
-          save={(name) => {
-            patch({ name, named: true })
-            tell('Your coach is ' + name)
-          }}
-        />
+      {key ? (
+        <CoachInput name={s.name} send={ask} />
       ) : (
-        <>
-          <p>
-            {main
-              ? advice(s, main, behind)
-              : tasks.length
-                ? 'That’s everything on your plan. Take a moment to look back on today.'
-                : advice(s)}
-          </p>
-          {main && (
-            <button className="link" onClick={() => focus(main, true)}>
-              <Play size={14} fill="currentColor" />
-              Start {lengthOf(main, recommend(s))} min
-            </button>
-          )}
-          <CoachInput name={s.name} send={ask} />
-        </>
+        <button className="link" onClick={() => show('Models & usage')}>
+          Connect AI <ArrowRight size={18} />
+        </button>
+      )}
+      {main && (
+        <button className="link next" onClick={() => focus(main, true)}>
+          <Play size={14} fill="currentColor" /> Start{' '}
+          {lengthOf(main, recommend(s))} min · {main.title}
+        </button>
       )}
     </section>
   )
@@ -718,42 +755,40 @@ function App() {
   const visible = s.layout.filter((n) => !s.hidden.includes(n))
   const primary = visible[0],
     others = visible.slice(1)
+  const menu = (
+    <nav aria-label="Workspace">
+      {tabs.map((t, i) => {
+        const Icon = navIcons[i]
+        return (
+          <button
+            key={t}
+            aria-current={tab === t ? 'page' : undefined}
+            onClick={() => go(t)}
+          >
+            <Icon />
+            {t}
+          </button>
+        )
+      })}
+    </nav>
+  )
   return (
     <>
       {tab === 'Now' && <Scene phase={phase} p={s.prefs} />}
       <header>
-        <button className="brand" onClick={() => go('Now')}>
-          <svg viewBox="0 0 44 44" width="37" height="37" aria-hidden>
-            <g fill="currentColor">
-              {Array.from({ length: 12 }, (_, i) => (
-                <ellipse
-                  key={i}
-                  cx="22"
-                  cy="11"
-                  rx="2.3"
-                  ry="9.5"
-                  transform={'rotate(' + i * 30 + ' 22 22)'}
-                />
-              ))}
-            </g>
-          </svg>
-          Luma
-        </button>
-        <nav>
-          {tabs.map((t, i) => {
-            const Icon = navIcons[i]
-            return (
-              <button
-                key={t}
-                aria-current={tab === t ? 'page' : undefined}
-                onClick={() => go(t)}
-              >
-                <Icon />
-                {t}
-              </button>
-            )
-          })}
-        </nav>
+        <div className="inline">
+          <button
+            aria-label="Open menu"
+            className="icon menuToggle"
+            onClick={() => modal('Menu')}
+          >
+            <Menu />
+          </button>
+          <button className="brand" onClick={() => go('Now')}>
+            <Mark />
+            Luma
+          </button>
+        </div>
         <div className="tools">
           <button
             className="icon"
@@ -906,14 +941,7 @@ function App() {
               {!!others.length && (
                 <aside>
                   {others.map((n) => (
-                    <div
-                      key={n}
-                      className={
-                        !s.named && n === 'Coach' ? 'welcome' : undefined
-                      }
-                    >
-                      {cards[n]}
-                    </div>
+                    <div key={n}>{cards[n]}</div>
                   ))}
                 </aside>
               )}
@@ -956,7 +984,51 @@ function App() {
         </div>
       )}
       {popup && (
-        <Dialog key={popup} title={popup} close={() => show(undefined)}>
+        <Dialog
+          key={popup}
+          title={popup}
+          close={() => modal()}
+          back={
+            fromSettings ? (
+              <button
+                className="icon"
+                aria-label="Back to settings"
+                onClick={dismissModal}
+              >
+                <ChevronLeft />
+              </button>
+            ) : null
+          }
+        >
+          {popup === 'Menu' && (
+            <div className="drawer">
+              {menu}
+              <div className="drawerActions">
+                <button onClick={() => open('Capture')}>
+                  <Plus />
+                  Quick capture
+                </button>
+                <button onClick={() => open('Planner')}>
+                  <ListFilter />
+                  Planner
+                </button>
+                <button onClick={() => open('Goals')}>
+                  <Check />
+                  Goals
+                </button>
+                <button onClick={() => open('Models & usage')}>
+                  <VoiceMark />
+                  {key
+                    ? s.prefs.provider + ' · ' + route(s.prefs).model
+                    : 'Connect AI'}
+                </button>
+                <button onClick={() => modal('Settings')}>
+                  <Settings />
+                  Settings
+                </button>
+              </div>
+            </div>
+          )}
           {popup === 'Commands' && (
             <Links shared={shared} open={open} actions={actions} />
           )}
@@ -964,14 +1036,16 @@ function App() {
             <Links
               settings
               shared={shared}
-              open={open}
+              open={settingsPage}
+              status={
+                key
+                  ? s.prefs.provider + ' · ' + route(s.prefs).model
+                  : 'No model connected'
+              }
               actions={{
-                'Coach personality': actions['Coach personality'],
-                'Customize home': actions['Customize home'],
-                'Name, check-ins & focus': () =>
-                  document
-                    .querySelector<HTMLInputElement>('dialog .fields input')
-                    ?.focus(),
+                'Coach personality': () => settingsPage('Coach personality'),
+                'Customize home': () => settingsPage('Customize home'),
+                'Profile & focus': () => settingsPage('Profile & focus'),
               }}
             />
           )}
@@ -995,7 +1069,9 @@ function App() {
             />
           )}
           {popup === 'Appearance' && <Appearance {...shared} />}
-          {popup === 'Coach studio' && <Studio {...shared} />}
+          {popup === 'Coach studio' && (
+            <Studio {...shared} main={todayTask} apiKey={key} />
+          )}
           {popup === 'Models & usage' && (
             <Models {...shared} apiKey={key} setKey={setKey} retry={ask} />
           )}
@@ -1007,6 +1083,8 @@ function App() {
               restore={(data) => {
                 const restored = {
                   ...data,
+                  setupComplete: true,
+                  named: true,
                   phone: {
                     ...data.phone,
                     track: false,
@@ -1031,6 +1109,7 @@ function App() {
                   },
                 }
                 localStorage.setItem(storageKey, JSON.stringify(restored))
+                remember('', '', '')
                 setKey('')
                 storageError(false)
                 set(restored)
@@ -1052,7 +1131,14 @@ function App() {
                     if (confirm('Undo this and all newer changes?')) {
                       before.current = item.s
                       past.current = past.current.slice(i + 1)
-                      setKey('')
+                      if (
+                        s.prefs.provider !== item.s.prefs.provider ||
+                        route(s.prefs).url !== route(item.s.prefs).url ||
+                        route(s.prefs).model !== route(item.s.prefs).model
+                      ) {
+                        remember('', '', '')
+                        setKey('')
+                      }
                       set(item.s)
                       go('Now')
                     }
@@ -1064,14 +1150,14 @@ function App() {
               ))}
             </div>
           )}
-          {(popup === 'Settings' ||
+          {(popup === 'Profile & focus' ||
             popup === 'Customize home' ||
             popup === 'Coach personality') && (
             <Preferences
-              {...{ s, patch, setKey }}
+              {...{ s, patch }}
+              main={todayTask}
               apiKey={key}
               page={popup}
-              show={show}
             />
           )}
           {(popup === 'Add task' || popup === 'Edit task') && (
@@ -1122,34 +1208,6 @@ function App() {
         </Dialog>
       )}
     </>
-  )
-}
-function Naming({ save }: { save: (name: string) => void }) {
-  const [value, change] = useState('')
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault()
-        save(rename(value) || value.trim().slice(0, 24) || 'Luma')
-      }}
-    >
-      <p>Hi, I’m your personal coach. What would you like to call me?</p>
-      <div className="composer">
-        <input
-          aria-label="Coach name"
-          maxLength={40}
-          value={value}
-          onChange={(e) => change(e.target.value)}
-          placeholder="Name your coach"
-        />
-        <button aria-label="Save coach name">
-          <ArrowRight />
-        </button>
-      </div>
-      <button className="link" type="button" onClick={() => save('Luma')}>
-        Keep Luma
-      </button>
-    </form>
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)

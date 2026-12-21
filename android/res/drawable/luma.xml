@@ -1,21 +1,7 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#1D1A38" android:pathData="M0,0H108V108H0Z"/>
-    <group android:rotation="0" android:pivotX="54" android:pivotY="54">
-        <path android:fillColor="#CCBAFF" android:pathData="M54,16C47,16 49,52 54,52C59,52 61,16 54,16M54,92C47,92 49,56 54,56C59,56 61,92 54,92"/>
-    </group>
-    <group android:rotation="30" android:pivotX="54" android:pivotY="54">
-        <path android:fillColor="#CCBAFF" android:pathData="M54,16C47,16 49,52 54,52C59,52 61,16 54,16M54,92C47,92 49,56 54,56C59,56 61,92 54,92"/>
-    </group>
-    <group android:rotation="60" android:pivotX="54" android:pivotY="54">
-        <path android:fillColor="#CCBAFF" android:pathData="M54,16C47,16 49,52 54,52C59,52 61,16 54,16M54,92C47,92 49,56 54,56C59,56 61,92 54,92"/>
-    </group>
-    <group android:rotation="90" android:pivotX="54" android:pivotY="54">
-        <path android:fillColor="#CCBAFF" android:pathData="M54,16C47,16 49,52 54,52C59,52 61,16 54,16M54,92C47,92 49,56 54,56C59,56 61,92 54,92"/>
-    </group>
-    <group android:rotation="120" android:pivotX="54" android:pivotY="54">
-        <path android:fillColor="#CCBAFF" android:pathData="M54,16C47,16 49,52 54,52C59,52 61,16 54,16M54,92C47,92 49,56 54,56C59,56 61,92 54,92"/>
-    </group>
-    <group android:rotation="150" android:pivotX="54" android:pivotY="54">
-        <path android:fillColor="#CCBAFF" android:pathData="M54,16C47,16 49,52 54,52C59,52 61,16 54,16M54,92C47,92 49,56 54,56C59,56 61,92 54,92"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#111120" android:pathData="M0,0H48V48H0Z"/>
+    <group android:translateX="8" android:translateY="7">
+        <path android:fillColor="#CCBAFF" android:pathData="M1,24L13,3H19L7,24Z M11,24L21,7 24,12 17,24Z M21,24L26,16 31,24Z"/>
+        <path android:fillColor="#9486C8" android:pathData="M1,27H31L27,30H5Z"/>
     </group>
 </vector>

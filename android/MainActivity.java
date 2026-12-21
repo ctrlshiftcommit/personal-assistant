@@ -25,6 +25,8 @@ public final class MainActivity extends Activity {
   private static final String ORIGIN = "https://appassets.androidplatform.net/";
   private static final String HOME = ORIGIN + "index.html";
   private WebView view;
+  private final ProviderHttp provider = new ProviderHttp();
+  private ProviderKey credential;
   private TextToSpeech voice;
   private SpeechRecognizer mic;
   private boolean ready, valid, authenticating, active, changing, voiceReady;
@@ -39,6 +41,7 @@ public final class MainActivity extends Activity {
   @Override
   public void onCreate(Bundle state) {
     super.onCreate(state);
+    credential = new ProviderKey(this);
     if (Actions.locked(this)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
     view = new WebView(this);
     view.setVisibility(View.INVISIBLE);
@@ -85,7 +88,9 @@ public final class MainActivity extends Activity {
             if (!isFinishing() && !isDestroyed()) {
               new AlertDialog.Builder(MainActivity.this)
                   .setTitle("Luma stopped displaying")
-                  .setMessage("Your saved data is still on this device. Try again or update Android System WebView if this keeps happening.")
+                  .setMessage(
+                      "Your saved data is still on this device. Try again or update Android System"
+                          + " WebView if this keeps happening.")
                   .setPositiveButton("Try again", (dialog, which) -> recreate())
                   .setNegativeButton("Close", (dialog, which) -> finish())
                   .setOnCancelListener(dialog -> finish())
@@ -106,7 +111,8 @@ public final class MainActivity extends Activity {
               String path = url.substring(ORIGIN.length());
               String mime = null;
               if (request.isForMainFrame() && HOME.equals(url)) mime = "text/html";
-              if (!request.isForMainFrame() && path.matches("assets/[A-Za-z0-9_-]+[.](js|css|woff2)")) {
+              if (!request.isForMainFrame()
+                  && path.matches("assets/[A-Za-z0-9_-]+[.](js|css|woff2)")) {
                 if (path.endsWith(".js")) mime = "application/javascript";
                 else if (path.endsWith(".css")) mime = "text/css";
                 else mime = "font/woff2";
@@ -264,15 +270,19 @@ public final class MainActivity extends Activity {
   }
 
   void flush() {
-    if (!ready || !authorized || !active) return;
-    for (JSONObject event : events)
+    if (!authorized || !active || view == null) return;
+    for (Iterator<JSONObject> it = events.iterator(); it.hasNext(); ) {
+      JSONObject event = it.next();
+      // Onboarding needs the connection test before pending shares and shortcuts may run.
+      if (!ready && !"provider".equals(event.optString("kind"))) continue;
       view.evaluateJavascript("window.lumaDevice(" + event.toString() + ")", null);
-    events.clear();
+      it.remove();
+    }
   }
 
   void drain() {
-    if (!authorized || !ready || !active) return;
     flush();
+    if (!authorized || !ready || !active) return;
     if (!Actions.pending.isEmpty()) {
       String command = Actions.pending;
       Actions.pending = "";
@@ -372,12 +382,65 @@ public final class MainActivity extends Activity {
     }
   }
 
+  void completeRequest(JSONObject input, String scope) {
+    String id = input.optString("id");
+    new Thread(
+            () -> {
+              int code = 0;
+              String body = "";
+              try {
+                String key = input.optString("key");
+                if (input.optBoolean("saved")) {
+                  try {
+                    key = credential.read(scope);
+                  } catch (Exception problem) {
+                    code = -1;
+                    throw problem;
+                  }
+                }
+                ProviderHttp.Result response =
+                    provider.send(
+                        id, input.getString("url"), key, input.getJSONObject("body").toString());
+                code = response.status;
+                body = response.body;
+              } catch (java.net.SocketTimeoutException timeout) {
+                code = 408;
+              } catch (Exception failure) {
+                // Only return a status. Exception text may include connection details.
+              }
+              try {
+                String event =
+                    new JSONObject().put("id", id).put("status", code).put("body", body).toString();
+                runOnUiThread(
+                    () -> {
+                      if (view != null && !isDestroyed()) emit("provider", event);
+                    });
+              } catch (JSONException ignored) {
+              }
+            },
+            "Luma request")
+        .start();
+  }
+
   private final class Bridge {
     @JavascriptInterface
     public String call(String action, String json) {
       if (!authorized) return "";
       try {
         JSONObject input = new JSONObject(json);
+        String scope = input.optString("provider") + "\n" + input.optString("url");
+        if (action.equals("transport")) return "native";
+        if (action.equals("hasKey")) return String.valueOf(credential.has(scope));
+        if (action.equals("keepKey"))
+          return String.valueOf(credential.save(scope, input.getString("key")));
+        if (action.equals("complete")) {
+          completeRequest(input, scope);
+          return "started";
+        }
+        if (action.equals("cancelRequest")) {
+          provider.cancel(input.optString("id"));
+          return "";
+        }
         if (action.equals("status")) return status().toString();
         if (action.equals("voices")) {
           List<String> names = new ArrayList<>();
@@ -602,6 +665,7 @@ public final class MainActivity extends Activity {
   @Override
   protected void onDestroy() {
     authorized = false;
+    provider.close();
     if (mic != null) mic.destroy();
     if (voice != null) voice.shutdown();
     if (view != null) view.destroy();

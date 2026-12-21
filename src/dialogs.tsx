@@ -1,11 +1,11 @@
+import { Tone, PromptPreview } from './Setup'
 import { TaskTools } from './Planner'
 import { violation, cloneTask } from './planning'
 import type { Patch } from './schema'
 import notices from '../NOTICE.txt?raw'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, X, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, X, Trash2 } from './icons'
 import {
-  advice,
   categories,
   clock,
   forDay,
@@ -19,9 +19,11 @@ export function Dialog({
   title,
   close,
   children,
+  back,
 }: {
   title: string
   close: () => void
+  back?: React.ReactNode
   children: React.ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -44,7 +46,10 @@ export function Dialog({
     >
       <div className="modalBody">
         <div className="between">
-          <h2>{title}</h2>
+          <div className="inline">
+            {back}
+            <h2>{title}</h2>
+          </div>
           <button aria-label="Close" className="icon" onClick={close}>
             <X />
           </button>
@@ -240,20 +245,20 @@ export function ReviewForm({
     </form>
   )
 }
-type SettingsPage = 'Settings' | 'Customize home' | 'Coach personality'
+type SettingsPage = 'Profile & focus' | 'Customize home' | 'Coach personality'
 export function Preferences({
   s,
   patch,
   page,
   apiKey,
-  setKey,
+  main,
 }: {
   s: Data
   patch: (p: Partial<Data>) => void
   page: SettingsPage
-  show: (page: SettingsPage) => void
+
   apiKey: string
-  setKey: (value: string) => void
+  main?: Task
 }) {
   if (page === 'Customize home')
     return (
@@ -310,15 +315,6 @@ export function Preferences({
       </div>
     )
   if (page === 'Coach personality') {
-    const sample: Task = {
-      title: 'Read a chapter',
-      day: '',
-      minutes: 30,
-      done: false,
-      category: 'Study',
-      id: '',
-      time: '',
-    }
     return (
       <div className="fields">
         <label>
@@ -333,29 +329,11 @@ export function Preferences({
             }}
           />
         </label>
-        {(Object.keys(s.personality) as (keyof Data['personality'])[]).map(
-          (k) => (
-            <label key={k}>
-              <span className="between">
-                {k}
-                <small>{s.personality[k]}%</small>
-              </span>
-              <input
-                type="range"
-                value={s.personality[k]}
-                onChange={(e) =>
-                  patch({
-                    personality: { ...s.personality, [k]: +e.target.value },
-                  })
-                }
-              />
-            </label>
-          ),
-        )}
-        <div className="block">
-          <small>Preview</small>
-          <p>{advice(s, sample, true)}</p>
-        </div>
+        <small>
+          Each level adds the instruction below it to the model’s system prompt.
+        </small>
+        <Tone {...{ s, patch }} />
+        <PromptPreview {...{ s, patch, main, apiKey }} />
       </div>
     )
   }
@@ -401,32 +379,6 @@ export function Preferences({
           <small>{info}</small>
         </div>
       ))}
-      {s.prefs.provider === 'Groq' && (
-        <details>
-          <summary>Optional Groq chat</summary>
-          <p>
-            Leave blank for offline coaching. When enabled, chat requests send
-            your message, coach name, tone settings and next task title and
-            duration to Groq. See Privacy & backups for context sharing options.
-            Your key is kept in memory until reload.
-          </p>
-          <label>
-            Session API key
-            <input
-              type="password"
-              autoComplete="off"
-              placeholder="gsk_…"
-              value={apiKey}
-              onChange={(e) => setKey(e.target.value.trim())}
-            />
-          </label>
-          {apiKey && (
-            <button className="link" onClick={() => setKey('')}>
-              Disconnect
-            </button>
-          )}
-        </details>
-      )}
       <details>
         <summary>Open-source licenses</summary>
         <p style={{ fontSize: 13 }}>{notices}</p>
