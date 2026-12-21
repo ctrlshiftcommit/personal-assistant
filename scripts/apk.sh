@@ -10,7 +10,7 @@ mkdir -p "$out"
 work="$(mktemp -d "$out/apk.XXXXXXXX")"
 mkdir -p "$work/classes"
 "$tools/aapt2" compile --dir android/res -o "$work/resources.zip"
-"$tools/aapt2" link -o "$work/app.apk" -I "$platform" --manifest android/AndroidManifest.xml --java "$work/gen" -A dist "$work/resources.zip"
+"$tools/aapt2" link -o "$work/app.apk" -I "$platform" --manifest android/AndroidManifest.xml --java "$work/gen" -A "$out/webview" "$work/resources.zip"
 java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -d "$work/classes" android/*.java "$work"/gen/dev/luma/companion/preview/R.java
 "$tools/d8" --min-api 26 --lib "$platform" --output "$work" "$work"/classes/dev/luma/companion/preview/*.class
 (cd "$work" && zip -q app.apk classes.dex)

@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "apk": "npm run build && bash scripts/apk.sh"
+    "apk": "npm run build && vite build --mode android && bash scripts/apk.sh"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

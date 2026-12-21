@@ -2,6 +2,8 @@
 import base64
 import shutil
 import threading
+import argparse
+from zipfile import ZipFile
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
@@ -11,9 +13,9 @@ def run(page,address):
     errors=[]
     requests=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
-    page.on('request',lambda request:requests.append(request.url.split(':')[0]))
+    page.on('request',lambda request:requests.append(request.url))
     page.set_default_timeout(5000)
-    page.goto(address)
+    page.goto(address + '/index.html')
     def click(name):
         page.get_by_role('button',name=name,exact=True).click()
     def saved():
@@ -41,6 +43,7 @@ def run(page,address):
     expect(page.get_by_label('Memory connections')).to_be_visible()
     assert len(saved()['entries'])==3 and saved()['entries'][-1]['archived']
     click('Capture')
+    assert not any('/assets/ocr-' in url for url in requests)
     encoded=page.evaluate("""()=>{const a=document.createElement('canvas'); a.width=520;a.height=150;
     const c=a.getContext('2d');c.fillStyle='white';c.fillRect(0,0,520,150);c.fillStyle='black';
     c.font='bold 48px Arial';c.fillText('LUMA TOTAL 42',20,90);return a.toDataURL().split(',')[1]}""")
@@ -98,17 +101,45 @@ def run(page,address):
         for name in ('Now','Insights','Memory','Timeline','Coach'):
             page.get_by_role('navigation').get_by_role('button',name=name,exact=True).click()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,name)
-    assert 'https' not in requests
+    assert all(url.startswith((address+'/', 'blob:', 'data:')) for url in requests), requests
+    if address.startswith('https:'):
+        assert any('/assets/ocr-' in url for url in requests)
     assert not errors,errors
     print('Offline flows, backup restore and viewport sweep passed')
 
-if __name__=='__main__':
-    path=Path(__file__).resolve().parents[1]/'dist'
-    server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(path)))
-    threading.Thread(target=server.serve_forever,daemon=True).start()
+def check_apk(page, apk):
+    # Exercise the actual APK files under the same origin and MIME types as WebView.
+    origin = 'https://appassets.androidplatform.net'
+    types = {'.js': 'application/javascript', '.css': 'text/css',
+             '.woff2': 'font/woff2', '.html': 'text/html'}
+    with ZipFile(apk) as archive:
+        def serve(route):
+            url = route.request.url
+            if not url.startswith(origin + '/'):
+                route.abort()
+                return
+            path = url[len(origin):]
+            route.fulfill(body=archive.read('assets' + path),
+                          content_type=types[Path(path).suffix])
+        page.route('**/*', serve)
+        run(page, origin)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--apk', type=Path, help='Test the packaged Android web assets')
+    args = parser.parse_args()
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
-        page=browser.new_page(viewport={'width':390,'height':844})
-        run(page,'http://127.0.0.1:'+str(server.server_port))
+        browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+        page = browser.new_page(viewport={'width':390,'height':844})
+        if args.apk:
+            check_apk(page, args.apk)
+        else:
+            path = Path(__file__).resolve().parents[1] / 'dist'
+            server = ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(path)))
+            threading.Thread(target=server.serve_forever,daemon=True).start()
+            try:
+                run(page,'http://127.0.0.1:'+str(server.server_port))
+            finally:
+                server.shutdown()
         browser.close()
-    server.shutdown()

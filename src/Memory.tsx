@@ -14,7 +14,6 @@ import {
   type Result,
 } from './records'
 import { shift } from './model'
-import { scan } from './ocr'
 import { Memory } from './pages'
 
 export function Capture({
@@ -50,7 +49,7 @@ export function Capture({
     try {
       if (file.size > 16000000) throw Error()
       const text = file.type.startsWith('image/')
-        ? await scan(file)
+        ? await import('./ocr').then(({ scan }) => scan(file))
         : await file.text()
       if (!text.trim()) throw Error()
       detect(false)

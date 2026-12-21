@@ -22,7 +22,8 @@ import java.util.*;
 import org.json.*;
 
 public final class MainActivity extends Activity {
-  private static final String HOME = "https://appassets.androidplatform.net/index.html";
+  private static final String ORIGIN = "https://appassets.androidplatform.net/";
+  private static final String HOME = ORIGIN + "index.html";
   private WebView view;
   private TextToSpeech voice;
   private SpeechRecognizer mic;
@@ -72,6 +73,28 @@ public final class MainActivity extends Activity {
     view.setWebViewClient(
         new WebViewClient() {
           @Override
+          public boolean onRenderProcessGone(WebView failed, RenderProcessGoneDetail detail) {
+            // A dead WebView cannot be reused. Leave recovery to the user to avoid a crash loop.
+            authorized = ready = false;
+            view = null;
+            picker = null;
+            if (mic != null) mic.cancel();
+            if (voice != null) voice.stop();
+            frame.removeView(failed);
+            failed.destroy();
+            if (!isFinishing() && !isDestroyed()) {
+              new AlertDialog.Builder(MainActivity.this)
+                  .setTitle("Luma stopped displaying")
+                  .setMessage("Your saved data is still on this device. Try again or update Android System WebView if this keeps happening.")
+                  .setPositiveButton("Try again", (dialog, which) -> recreate())
+                  .setNegativeButton("Close", (dialog, which) -> finish())
+                  .setOnCancelListener(dialog -> finish())
+                  .show();
+            }
+            return true;
+          }
+
+          @Override
           public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
             return true;
           }
@@ -79,12 +102,21 @@ public final class MainActivity extends Activity {
           @Override
           public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
             String url = request.getUrl().toString();
-            if (HOME.equals(url) && request.isForMainFrame()) {
+            if (url.startsWith(ORIGIN)) {
+              String path = url.substring(ORIGIN.length());
+              String mime = null;
+              if (request.isForMainFrame() && HOME.equals(url)) mime = "text/html";
+              if (!request.isForMainFrame() && path.matches("assets/[A-Za-z0-9_-]+[.](js|css|woff2)")) {
+                if (path.endsWith(".js")) mime = "application/javascript";
+                else if (path.endsWith(".css")) mime = "text/css";
+                else mime = "font/woff2";
+              }
+              if (mime == null) return new WebResourceResponse("text/plain", "UTF-8", null);
               try {
                 return new WebResourceResponse(
-                    "text/html", "UTF-8", getAssets().open("index.html"));
+                    mime, mime.equals("font/woff2") ? null : "UTF-8", getAssets().open(path));
               } catch (IOException err) {
-                throw new IllegalStateException("Missing bundled app", err);
+                return new WebResourceResponse("text/plain", "UTF-8", null);
               }
             }
             if (!request.isForMainFrame()
@@ -135,6 +167,7 @@ public final class MainActivity extends Activity {
   protected void onResume() {
     super.onResume();
     active = true;
+    if (view == null) return;
     if (Actions.locked(this) && !authorized) {
       authenticate(false);
       return;
@@ -155,11 +188,12 @@ public final class MainActivity extends Activity {
     super.onStop();
     if (Actions.locked(this)) {
       authorized = false;
-      view.setVisibility(View.INVISIBLE);
+      if (view != null) view.setVisibility(View.INVISIBLE);
     }
   }
 
   void reveal() {
+    if (view == null) return;
     authorized = true;
     view.setVisibility(View.VISIBLE);
     if (!valid) {
@@ -570,7 +604,7 @@ public final class MainActivity extends Activity {
     authorized = false;
     if (mic != null) mic.destroy();
     if (voice != null) voice.shutdown();
-    view.destroy();
+    if (view != null) view.destroy();
     super.onDestroy();
   }
 }
