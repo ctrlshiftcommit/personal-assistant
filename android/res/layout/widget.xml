@@ -1,6 +1,6 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#19172A" android:padding="12dp">
-<TextView android:id="@+id/brief" android:layout_width="match_parent" android:layout_height="wrap_content" android:textStyle="bold" android:textColor="#CCBFFF" android:textSize="14sp"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#1E2121" android:padding="12dp">
+<TextView android:id="@+id/brief" android:layout_width="match_parent" android:layout_height="wrap_content" android:textStyle="bold" android:textColor="#82DFC0" android:textSize="14sp"/>
 <TextView android:id="@+id/task" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="18sp" android:maxLines="2"/>
 <ProgressBar android:id="@+id/bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="10dp"/>
-<TextView android:id="@+id/capture" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="8dp" android:textSize="14sp" android:textColor="#CCBFFF" android:text="+  Capture a thought"/>
+<TextView android:id="@+id/capture" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="8dp" android:textSize="14sp" android:textColor="#82DFC0" android:text="+  Capture a thought"/>
 </LinearLayout>

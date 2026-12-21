@@ -10,23 +10,30 @@ body {
 }
 :root[data-theme='Paper'] {
   color-scheme: light;
-  --bg: #fcf8f3;
-  --panel: #f4edf2;
-  --muted: #695d71;
-  --ink: #25203c;
-  --border: #45335628;
-  --purple: #6845a2;
+  --bg: #faf9f5;
+  --panel: #f0f1ec;
+  --muted: #53615c;
+  --ink: #19231f;
+  --border: #22352c30;
+  --accent: #116851;
+  --on-accent: #fff;
+  --tint: #11685116;
+  --danger: #9c352d;
+  --warning: #8c4a12;
 }
 :root[data-theme='Forest'] {
   --bg: #091912;
   --panel: #132c22;
-  --purple: #95e1ad;
+  --accent: #95e1ad;
+  --tint: #95e1ad17;
   --muted: #a5bdb5;
 }
 :root[data-theme='Monochrome'] {
   --bg: #121212;
   --panel: #222;
-  --purple: #eee;
+  --accent: #eee;
+  --tint: #ffffff14;
+  --on-accent: #111;
 }
 [data-theme='Monochrome']
   :is(
@@ -47,7 +54,8 @@ body {
 }
 [data-theme='Custom'] {
   --bg: var(--customBg);
-  --purple: var(--customAccent);
+  --accent: var(--customAccent);
+  --tint: var(--border);
 }
 [data-theme='Paper']
   :is(.primary, .chips [aria-pressed='true'], .composer button) {
@@ -82,7 +90,7 @@ body {
   ) {
   background: #fff;
   color: var(--ink);
-  border-color: #54427133;
+  border-color: var(--border);
 }
 [data-theme='Paper'] .coachCard p,
 [data-theme='Paper'] nav button,
@@ -116,13 +124,13 @@ body {
   letter-spacing: var(--tracking);
 }
 .orb {
-  filter: hue-rotate(var(--orbHue)) drop-shadow(0 0 14px #9273ff85);
+  filter: hue-rotate(var(--orbHue)) drop-shadow(0 0 14px var(--tint));
 }
 .forecast {
   position: absolute;
   right: 7%;
   top: calc(var(--hero) - 40px);
-  color: #eeefff;
+  color: #fff;
 }
 .inline,
 .chips,
@@ -152,8 +160,8 @@ body {
 }
 .chips [aria-pressed='true'],
 .icon[aria-pressed='true'] {
-  background: var(--purple);
-  color: #151529;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .toolbar {
   border: 1px solid var(--border);
@@ -187,7 +195,7 @@ body {
   margin: 0;
 }
 .warning {
-  color: #e7a575;
+  color: var(--warning);
 }
 .matrix {
   display: grid;
@@ -206,7 +214,7 @@ body {
   font-size: 14px;
 }
 progress {
-  accent-color: var(--purple);
+  accent-color: var(--accent);
   max-width: 100%;
 }
 .record {
@@ -248,7 +256,7 @@ progress {
   align-self: flex-end;
 }
 .log .bubble.user p {
-  background: #383056;
+  background: var(--panel);
   border-radius: 20px 20px 3px 20px;
 }
 .bubble .inline {
@@ -304,7 +312,7 @@ progress {
   border-radius: 7px;
 }
 .bars button span {
-  background: linear-gradient(var(--purple), #9372cd);
+  background: var(--accent);
   width: 100%;
   border-radius: 7px;
 }
@@ -324,7 +332,7 @@ progress {
 }
 .heat button {
   aspect-ratio: 1;
-  background: var(--purple);
+  background: var(--accent);
   border-radius: 3px;
 }
 .legacy h1 {
@@ -404,7 +412,7 @@ details p {
   border-radius: 50%;
 }
 .agenda button[aria-pressed='true'] {
-  color: var(--purple);
+  color: var(--accent);
 }
 .agenda small {
   overflow: hidden;

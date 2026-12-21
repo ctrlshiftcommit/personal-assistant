@@ -1,4 +1,4 @@
-# Luma 0.26 feature guide
+# Luma 0.27 feature guide
 
 This guide maps the supplied roadmap to the preview. Descriptions cover the implemented scope. Device permissions, speech services and external AI providers need separate runtime checks.
 

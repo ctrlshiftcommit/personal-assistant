@@ -2,13 +2,6 @@
 :root {
   --hero: clamp(285px, 35vh, 365px);
   --radius: 4px;
-  --border: #ffffff1c;
-}
-:root[data-theme='Midnight'] {
-  --bg: #0c0d15;
-  --panel: #151620;
-  --purple: #c3b5fc;
-  --muted: #acabbf;
 }
 :where(button, input, select, textarea, dialog),
 .icon,
@@ -54,14 +47,14 @@ select {
   color: var(--ink);
 }
 button:hover {
-  color: var(--purple);
+  color: var(--accent);
 }
 .primary,
 .secondary {
   font-weight: 600;
 }
 .link {
-  color: var(--purple);
+  color: var(--accent);
 }
 .fields {
   gap: 16px;
@@ -85,7 +78,7 @@ button:hover {
   color: var(--ink);
 }
 header:has(+ .home) :is(.tools .icon, .menuToggle, .brand) {
-  color: #f7f6ff;
+  color: #fff;
 }
 .tools .icon:hover,
 .menuToggle:hover {
@@ -188,7 +181,7 @@ aside {
 .nudge {
   padding: 12px;
   border: 0;
-  border-left: 2px solid var(--purple);
+  border-left: 2px solid var(--accent);
   margin: 0 0 16px;
 }
 .row {
@@ -304,7 +297,7 @@ dialog {
   max-height: 92dvh;
 }
 dialog::backdrop {
-  background: #060712b3;
+  background: #050707b3;
   backdrop-filter: blur(3px);
 }
 dialog .modalBody > .between:first-child {
@@ -372,7 +365,7 @@ dialog[aria-label='Menu'] {
 .drawer nav button[aria-current],
 .drawer button:hover {
   background: var(--panel);
-  color: var(--purple);
+  color: var(--accent);
 }
 .drawer nav button[aria-current]::after {
   display: none;
@@ -384,7 +377,7 @@ dialog[aria-label='Menu'] {
 }
 .settingsGroup h3 {
   margin: 25px 0 5px;
-  color: var(--purple);
+  color: var(--accent);
 }
 .links {
   margin: 0;
@@ -412,7 +405,7 @@ dialog[aria-label='Menu'] {
 }
 .tone label span span {
   font-size: 13px;
-  color: var(--purple);
+  color: var(--accent);
 }
 .tone input {
   appearance: none;
@@ -426,7 +419,7 @@ dialog[aria-label='Menu'] {
   width: 14px;
   height: 19px;
   border-radius: 2px;
-  background: var(--purple);
+  background: var(--accent);
 }
 .prompt {
   font:
@@ -443,7 +436,7 @@ dialog[aria-label='Menu'] {
   min-width: 0;
 }
 .connection .result {
-  border-left: 2px solid var(--purple);
+  border-left: 2px solid var(--accent);
   padding: 10px 12px;
   white-space: pre-wrap;
   background: var(--panel);
@@ -454,7 +447,7 @@ dialog[aria-label='Menu'] {
   align-items: center;
   gap: 8px;
   margin: 0 0 7px;
-  color: var(--purple);
+  color: var(--accent);
 }
 .connection .primary,
 .setup .primary {
@@ -472,15 +465,19 @@ dialog[aria-label='Menu'] {
   position: relative;
   min-height: 100dvh;
 }
-.setup .scenery {
+.setup .contours {
+  position: absolute;
+  width: 100%;
   height: 100%;
-  object-fit: cover;
+  color: var(--accent);
+  background: radial-gradient(ellipse at 76% 45%, var(--tint), transparent 70%);
+  mask-image: linear-gradient(to bottom, #000 75%, transparent);
 }
 .setup .brand {
   position: absolute;
   top: 32px;
   left: 8%;
-  color: #fff;
+  color: var(--ink);
   font-size: 32px;
 }
 .setup main {
@@ -505,7 +502,7 @@ dialog[aria-label='Menu'] {
 }
 .setup .fields summary {
   font-weight: 550;
-  color: var(--purple);
+  color: var(--accent);
 }
 .setup .primary {
   margin-top: 5px;
@@ -515,7 +512,7 @@ dialog[aria-label='Menu'] {
   min-height: 49px;
 }
 .setupProgress {
-  color: var(--purple);
+  color: var(--accent);
   min-height: 28px;
 }
 .setupProgress button {
@@ -532,7 +529,7 @@ dialog[aria-label='Menu'] {
   background: var(--border);
 }
 .steps span[data-on='true'] {
-  background: var(--purple);
+  background: var(--accent);
 }
 @media (max-width: 760px) {
   :root {

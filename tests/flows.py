@@ -34,10 +34,13 @@ def run(page,address):
         page.get_by_label('Capture text').fill(text)
         click('Save '+kind)
 
+    expect(page.locator('canvas.scenery')).to_have_count(0)
     click('Continue')
     click('Continue')
     click('Use planner without AI')
     assert saved()['tasks']==[]
+    expect(page.locator('canvas.scenery')).to_have_count(1)
+    expect(page.locator('html')).to_have_attribute('data-theme','Graphite')
     click('Memory')
     capture('My city is Pune','fact')
     click('Capture')
@@ -66,8 +69,14 @@ def run(page,address):
     assert 'do not store this' not in str(saved())
     click('Temporary chat')
     command('Appearance')
-    page.get_by_role('combobox',name='theme').select_option('Forest')
-    page.get_by_role('combobox',name='weather').select_option('Snow')
+    expect(page.locator('canvas.scenery')).to_have_count(0)
+    def palette():
+        return page.evaluate('''() => ['--bg','--panel','--ink','--accent'].map(
+            key => getComputedStyle(document.documentElement).getPropertyValue(key))''')
+    original = palette()
+    page.get_by_role('combobox',name='Home weather').select_option('Snow')
+    assert palette() == original
+    page.get_by_role('combobox',name='App theme').select_option('Forest')
     click('Close')
     click('Now')
     assert saved()['prefs']['theme']=='Forest'
@@ -105,6 +114,7 @@ def run(page,address):
         page.set_viewport_size({'width':width,'height':844})
         for name in ('Now','Insights','Memory','Timeline','Coach'):
             click(name)
+            expect(page.locator('canvas.scenery')).to_have_count(int(name == 'Now'))
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,name)
     assert all(url.startswith((address+'/', 'blob:', 'data:')) for url in requests), requests
     if address.startswith('https:'):

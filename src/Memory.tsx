@@ -283,7 +283,7 @@ function Graph({ items }: { items: Result[] }) {
                 cy={y}
                 r="19"
                 fill="var(--panel)"
-                stroke="var(--purple)"
+                stroke="var(--accent)"
               />
               <text x={x} y={y + 4}>
                 {item.kind === 'Note' ? 'Note' : item.kind.slice(0, 3)}
@@ -294,8 +294,8 @@ function Graph({ items }: { items: Result[] }) {
             </g>
           )
         })}
-        <circle cx="210" cy="168" r="45" fill="var(--purple)" />
-        <text style={{ fill: '#131326' }} x="210" y="172">
+        <circle cx="210" cy="168" r="45" fill="var(--accent)" />
+        <text style={{ fill: 'var(--on-accent)' }} x="210" y="172">
           {center.kind}
         </text>
       </svg>

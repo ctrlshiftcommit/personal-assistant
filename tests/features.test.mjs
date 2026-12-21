@@ -279,3 +279,29 @@ test('connection checks send no personal context and reject unsafe endpoints', a
   }
   assert.equal(call.mock.callCount(), 1)
 })
+
+test('Graphite replaces Midnight without changing custom colors or home weather', () => {
+  const s = fresh()
+  assert.equal(s.prefs.theme, 'Graphite')
+  const original = {
+    ...s.prefs,
+    weather: 'Snow',
+    sky: 'Weather',
+    accent: '#ffdd00',
+    background: '#262222',
+  }
+  for (const theme of [
+    'Midnight',
+    'OLED',
+    'Paper',
+    'Custom',
+    'Forest',
+    'Monochrome',
+  ]) {
+    const next = migrate({ ...s, prefs: { ...original, theme } })
+    assert.deepEqual(next.prefs, {
+      ...original,
+      theme: theme === 'Midnight' ? 'Graphite' : theme,
+    })
+  }
+})

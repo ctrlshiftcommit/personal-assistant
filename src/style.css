@@ -1,11 +1,16 @@
 :root {
   color-scheme: dark;
-  --bg: #0d0e18;
-  --panel: #171824;
-  --ink: #f6f5fe;
-  --muted: #a5a6bf;
-  --purple: #c6b7ff;
-  --border: #ffffff14;
+  /* Graphite is the stable default. Scene colors stay inside the home canvas. */
+  --bg: #121414;
+  --panel: #1e2121;
+  --ink: #f5f6f3;
+  --muted: #adb6b3;
+  --accent: #82dfc0;
+  --on-accent: #0d231d;
+  --tint: #82dfc019;
+  --border: #ffffff20;
+  --warning: #ffb47a;
+  --danger: #ffa49e;
   --serif: 'Source Serif 4 Variable', Georgia, serif;
   --hero: clamp(376px, 44vh, 475px);
   font-family: 'DM Sans Variable', sans-serif;
@@ -54,7 +59,7 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 2px solid #d3caff;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 h1,
@@ -130,8 +135,8 @@ header {
   gap: 9px;
 }
 .brand svg {
-  color: var(--purple);
-  filter: drop-shadow(0 0 9px #bc98ff55);
+  color: var(--accent);
+  filter: drop-shadow(0 0 9px var(--tint));
 }
 nav {
   gap: clamp(20px, 3.15vw, 50px);
@@ -140,7 +145,7 @@ nav {
   transform: translateX(-50%);
 }
 nav button {
-  color: #d5d5ea;
+  color: var(--ink);
   font-size: 15px;
   font-weight: 500;
   position: relative;
@@ -154,7 +159,7 @@ nav button svg,
   stroke-width: 1.75;
 }
 nav button[aria-current] {
-  color: #eee8ff;
+  color: var(--ink);
 }
 nav button[aria-current]::after {
   content: '';
@@ -164,11 +169,11 @@ nav button[aria-current]::after {
   width: 94%;
   height: 2px;
   border-radius: 3px;
-  background: #c9b9ff;
-  box-shadow: 0 0 12px #b397ff;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
 }
 nav button[aria-current] svg {
-  color: #d7caff;
+  color: var(--accent);
 }
 .tools {
   gap: 9px;
@@ -177,11 +182,11 @@ nav button[aria-current] svg {
   width: 39px;
   height: 39px;
   border-radius: 50%;
-  color: #b5b4cf;
+  color: var(--muted);
   flex: none;
 }
 .tools .icon {
-  color: #f0efff;
+  color: var(--ink);
   background: #ffffff0a;
   border: 1px solid #ffffff22;
 }
@@ -195,6 +200,8 @@ nav button[aria-current] svg {
   position: absolute;
   width: 100%;
   height: var(--hero);
+  -webkit-mask-image: linear-gradient(#000 72%, transparent);
+  mask-image: linear-gradient(#000 72%, transparent);
   inset: 0 0 auto;
   pointer-events: none;
 }
@@ -211,7 +218,7 @@ main {
   padding-bottom: 44px;
 }
 .date {
-  color: #e6defc;
+  color: #f0f6f4;
   font-size: 13px;
   letter-spacing: 0.145em;
   text-transform: uppercase;
@@ -226,7 +233,7 @@ main {
 }
 .progress {
   gap: 15px;
-  color: #e6e5f7;
+  color: #f0f6f4;
   font-size: 15px;
 }
 .progress > span {
@@ -236,11 +243,11 @@ main {
   width: 135px;
 }
 .progress span span {
-  background: #d0bcff;
+  background: var(--accent);
   height: 100%;
   display: block;
   border-radius: 10px;
-  box-shadow: 0 0 12px #cfacff55;
+  box-shadow: 0 0 12px var(--tint);
   transition: width 0.5s ease;
 }
 .columns {
@@ -277,21 +284,22 @@ aside {
 }
 .primary,
 .composer button {
-  background: var(--purple);
-  color: #201938;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .primary:hover,
 .composer button:hover {
-  color: #151321;
-  background: #dbd0ff;
+  color: var(--on-accent);
+  background: var(--accent);
+  filter: brightness(1.08);
 }
 .secondary,
 .play {
-  border: 1px solid #ffffff21;
-  color: #cfcede;
+  border: 1px solid var(--border);
+  color: var(--ink);
 }
 .danger {
-  color: #ffacb5;
+  color: var(--danger);
   background: #f66b800e;
 }
 .row {
@@ -306,16 +314,16 @@ aside {
   width: 23px;
   height: 23px;
   flex: none;
-  border: 1.6px solid #67687f;
+  border: 1.6px solid var(--muted);
   border-radius: 50%;
 }
 .check:hover {
-  border-color: var(--purple);
-  background: #b098ff21;
+  border-color: var(--accent);
+  background: var(--tint);
 }
 .done .check {
-  background: #bdaaff;
-  color: #231645;
+  background: var(--accent);
+  color: var(--on-accent);
   border-color: transparent;
   animation: pop 0.28s ease-out;
 }
@@ -327,7 +335,7 @@ aside {
   gap: 16px;
 }
 .task:hover strong {
-  color: var(--purple);
+  color: var(--accent);
 }
 .symbol {
   width: 44px;
@@ -336,8 +344,8 @@ aside {
   place-items: center;
   flex: none;
   border-radius: 14px;
-  background: #ac91ff19;
-  color: #c1a8ff;
+  background: var(--tint);
+  color: var(--accent);
 }
 .symbol svg {
   width: 21px;
@@ -392,14 +400,14 @@ i {
   padding: 1px 0 0 2px;
 }
 .play.active {
-  color: #cebcff;
-  background: #a28aff15;
-  border-color: #b297ff3d;
+  color: var(--accent);
+  background: var(--tint);
+  border-color: var(--border);
   padding: 0 15px;
   width: auto;
 }
 .play.active:hover {
-  background: #ad96ff30;
+  background: var(--tint);
 }
 .sample {
   color: var(--muted);
@@ -417,20 +425,16 @@ dialog,
 }
 .coachCard {
   padding: 24px 26px;
-  background:
-    radial-gradient(ellipse at 7% 0, #5344816b, transparent 68%),
-    linear-gradient(120deg, #201d35, #181929);
-  border-color: #bbaaff29;
 }
 .orb {
   width: 66px;
   height: 66px;
-  filter: drop-shadow(0 0 14px #9273ff99);
+  filter: drop-shadow(0 0 14px var(--tint));
   margin: -5px 0 -5px -4px;
   animation: breathe 4s ease-in-out infinite;
 }
 .orb.listening {
-  filter: drop-shadow(0 0 18px #99ddff);
+  filter: drop-shadow(0 0 18px var(--accent));
 }
 .orb.speaking {
   animation: breathe 0.55s ease-in-out infinite;
@@ -446,19 +450,19 @@ dialog,
 .coachCard p {
   font-size: 16px;
   font-weight: 400;
-  color: #efedff;
+  color: var(--ink);
   margin: 16px 0;
 }
 .composer {
-  background: #0d0e1d9a;
+  background: var(--panel);
   border-radius: 30px;
-  border: 1px solid #ddd4ff26;
+  border: 1px solid var(--border);
   display: flex;
   align-items: center;
   padding: 6px;
 }
 .composer:focus-within {
-  border-color: #b79fffa6;
+  border-color: var(--accent);
 }
 .composer input {
   border: none;
@@ -479,7 +483,7 @@ dialog,
   width: 19px;
 }
 .link {
-  color: #c8b4ff;
+  color: var(--accent);
   font-size: 14px;
   font-weight: 550;
 }
@@ -497,7 +501,7 @@ dialog,
   text-align: left;
 }
 .review:hover {
-  border-color: #cfc4ff44;
+  border-color: var(--accent);
 }
 .review small {
   display: block;
@@ -512,7 +516,7 @@ dialog,
   gap: 16px;
   padding: 14px 20px;
   margin-bottom: 24px;
-  color: #d8cbff;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .nudge span {
@@ -537,7 +541,7 @@ dialog,
 .block p,
 dialog p {
   margin: 14px 0;
-  color: #d0cee2;
+  color: var(--ink);
   white-space: pre-wrap;
 }
 .block small {
@@ -558,11 +562,11 @@ dialog p {
 }
 .grid button:hover,
 .today {
-  background: #c4b3ff21;
+  background: var(--tint);
 }
 .grid button.selected {
-  background: var(--purple);
-  color: #151323;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .dim {
   opacity: 0.45;
@@ -584,7 +588,7 @@ dialog p {
 }
 .chart span {
   width: 100%;
-  background: var(--purple);
+  background: var(--accent);
   border-radius: 8px;
 }
 .note,
@@ -634,7 +638,7 @@ summary {
   white-space: pre-wrap;
 }
 .log .user {
-  background: #383056;
+  background: var(--panel);
   align-self: flex-end;
   border-radius: 20px 20px 3px 20px;
 }
@@ -650,10 +654,10 @@ dialog {
   color: var(--ink);
   max-height: 88vh;
   width: min(460px, 94%);
-  background: #191a2a;
+  background: var(--panel);
 }
 dialog::backdrop {
-  background: #02030cc9;
+  background: #050707c9;
   backdrop-filter: blur(5px);
 }
 body:has(dialog[open]) {
@@ -673,7 +677,7 @@ body:has(dialog[open]) {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  color: #dddcec;
+  color: var(--ink);
   font-size: 15px;
   min-width: 0;
 }
@@ -687,13 +691,13 @@ body:has(dialog[open]) {
 input,
 textarea,
 select {
-  background: #10111e;
-  border: 1px solid #ffffff1c;
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px;
   min-width: 0;
   width: 100%;
-  accent-color: var(--purple);
+  accent-color: var(--accent);
 }
 input[type='range'],
 input[type='checkbox'] {
@@ -708,7 +712,7 @@ input[type='checkbox'] {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #9494ad;
+  color: var(--muted);
 }
 textarea {
   resize: vertical;
@@ -727,8 +731,8 @@ textarea {
   transform: translateX(-50%);
   padding: 12px 22px;
   border-radius: 25px;
-  background: #ede9ff;
-  color: #252333;
+  background: #edf2ee;
+  color: #181c1b;
   font-size: 14px;
   width: max-content;
   max-width: 93%;
@@ -868,7 +872,7 @@ textarea {
     z-index: 10;
     top: auto;
     bottom: 0;
-    background: #121320f7;
+    background: var(--panel);
     backdrop-filter: blur(16px);
     gap: 0;
     width: 100%;
@@ -885,7 +889,7 @@ textarea {
     color: var(--muted);
   }
   nav button[aria-current] {
-    color: var(--purple);
+    color: var(--accent);
   }
   nav button[aria-current]::after {
     display: none;

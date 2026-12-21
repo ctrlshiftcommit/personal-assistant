@@ -5,6 +5,7 @@ import { encrypt, decrypt } from './backup'
 import { newRule } from './actions'
 import { options, route } from './intelligence'
 import {
+  defaults,
   panels,
   triggers,
   type Shared,
@@ -154,9 +155,20 @@ export function Appearance({ s, patch }: Shared) {
   const set = (v: Partial<Prefs>) => patch({ prefs: { ...p, ...v } })
   return (
     <div className="fields">
+      <small>
+        Time and weather only affect the landscape on Now. Your app theme stays
+        the same until you change it.
+      </small>
       {(['theme', 'font', 'sky', 'weather'] as const).map((k) => (
         <label key={k}>
-          {k === 'sky' ? 'Backdrop changes with' : k}
+          {
+            {
+              theme: 'App theme',
+              font: 'Font',
+              sky: 'Home landscape changes with',
+              weather: 'Home weather',
+            }[k]
+          }
           <select value={p[k]} onChange={(e) => set({ [k]: e.target.value })}>
             {options[k].map((x) => (
               <option key={x}>{x}</option>
@@ -203,7 +215,7 @@ export function Appearance({ s, patch }: Shared) {
           checked={p.southern}
           onChange={() => set({ southern: !p.southern })}
         />
-        Southern hemisphere seasons
+        Southern hemisphere seasons on Now
       </label>
       {(
         [
@@ -227,7 +239,7 @@ export function Appearance({ s, patch }: Shared) {
         className="secondary"
         onClick={() =>
           set({
-            theme: 'Midnight',
+            theme: defaults.theme,
             font: 'Sans',
             size: 100,
             spacing: 0,

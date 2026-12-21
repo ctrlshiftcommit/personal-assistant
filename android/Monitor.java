@@ -280,7 +280,7 @@ public final class Monitor extends Service implements LocationListener {
   void prompt(String needed, boolean opening) {
     LinearLayout box = new LinearLayout(this);
     box.setOrientation(LinearLayout.VERTICAL);
-    box.setBackgroundColor(0xff252238);
+    box.setBackgroundColor(0xff1e2121);
     box.setPadding(36, 28, 36, 24);
     TextView title = new TextView(this);
     title.setTextColor(Color.WHITE);

@@ -45,7 +45,7 @@ public final class MainActivity extends Activity {
     if (Actions.locked(this)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
     view = new WebView(this);
     view.setVisibility(View.INVISIBLE);
-    view.setBackgroundColor(0xff0d0e18);
+    view.setBackgroundColor(0xff121414);
     FrameLayout frame = new FrameLayout(this);
     frame.setFitsSystemWindows(true);
     frame.addView(view);

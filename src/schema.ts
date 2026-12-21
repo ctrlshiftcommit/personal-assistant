@@ -53,7 +53,7 @@ export const modes = [
   'Financial coach',
 ]
 export const themes = [
-  'Midnight',
+  'Graphite',
   'OLED',
   'Paper',
   'Forest',
@@ -61,9 +61,9 @@ export const themes = [
   'Custom',
 ]
 export const defaults = {
-  theme: 'Midnight',
-  accent: '#c6b7ff',
-  background: '#10121d',
+  theme: 'Graphite',
+  accent: '#82dfc0',
+  background: '#121414',
   font: 'Sans',
   size: 100,
   weight: 450,
@@ -211,6 +211,7 @@ export function migrate(old: Data): Data {
     prefs: { ...defaults, ...old.prefs },
     phone: { ...phones, ...old.phone },
   }
+  if (updated.prefs.theme === 'Midnight') updated.prefs.theme = defaults.theme
   if (
     !updated.entries.every(
       (e) => kinds.includes(e.kind) && typeof e.text === 'string',

@@ -434,10 +434,10 @@ function paint(
   rect(shade)
   const fade = c.createLinearGradient(0, 0, 0, h)
   fade.addColorStop(0, '#0c0e20a3')
-  fade.addColorStop(0.32, '#0d0e1800')
-  fade.addColorStop(0.695, '#0d0e1800')
-  fade.addColorStop(0.9, '#0d0e18c9')
-  fade.addColorStop(1, '#0d0e18')
+  fade.addColorStop(0.32, '#12141400')
+  fade.addColorStop(0.695, '#12141400')
+  fade.addColorStop(0.9, '#121414c9')
+  fade.addColorStop(1, '#121414')
   rect(fade)
   const data = c.getImageData(0, 0, el.width, el.height)
   for (let i = 0; i < data.data.length; i += 4) {
@@ -476,7 +476,7 @@ export function Orb({
       ctx.save()
       ctx.translate(120, 120)
       const fill = ctx.createRadialGradient(-16, -25, 0, 0, 0, 100)
-      ;['#ddd8ff', '#a79af9', '#5b4eec', '#4333ba', '#907aff55'].forEach(
+      ;['#d9fff3', '#8eeac7', '#22aa93', '#096454', '#71d8bc55'].forEach(
         (color, i) => fill.addColorStop(i / 4, color),
       )
       ctx.fillStyle = fill
@@ -497,7 +497,7 @@ export function Orb({
           ctx.lineTo(r * Math.cos(a), r * Math.sin(a) + 16 * Math.sin(k + t))
         }
         ctx.strokeStyle =
-          j < 18 ? '#91fff997' : j < 36 ? '#efa7ff9a' : '#c3cfff99'
+          j < 18 ? '#b5fff597' : j < 36 ? '#79eecd9a' : '#ebfff299'
         ctx.lineWidth = 1.25
         ctx.stroke()
       }

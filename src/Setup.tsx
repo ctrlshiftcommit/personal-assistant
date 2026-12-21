@@ -11,7 +11,6 @@ import {
   validateEndpoint,
 } from './transport'
 import { ArrowRight, Check, ChevronLeft, Mark } from './icons'
-import { Scene } from './Scene'
 
 export function Tone({
   s,
@@ -415,7 +414,23 @@ export function Setup({
   return (
     <div className={'setup step' + step}>
       <div className="vista">
-        <Scene phase="evening" p={{ ...draft.prefs, weather: 'Clear' }} />
+        <svg
+          className="contours"
+          viewBox="0 0 440 240"
+          preserveAspectRatio="none"
+          fill="none"
+          aria-hidden="true"
+        >
+          {Array.from({ length: 36 }, (_, i) => (
+            <path
+              key={i}
+              stroke="currentColor"
+              strokeWidth={i % 6 === 0 ? 1.3 : 0.75}
+              opacity={0.12 + 0.43 * Math.sin((i * Math.PI) / 36)}
+              d={`M-10 ${115 + i * 4} C95 ${230 + i * 2} 146 ${35 + i * 6} 220 ${108 + i * 3} S347 ${-33 + i * 8} 455 ${16 + i * 3}`}
+            />
+          ))}
+        </svg>
         <div className="brand">
           <Mark size={32} /> Luma
         </div>
