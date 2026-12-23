@@ -15,6 +15,7 @@ def run(page,address):
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.on('request',lambda request:requests.append(request.url))
     page.set_default_timeout(5000)
+    page.clock.install(time="2026-05-02T09:00:00Z")
     page.goto(address + '/index.html')
     def click(name):
         if name in ['Now','Timeline','Coach','Insights','Memory']:
@@ -39,7 +40,7 @@ def run(page,address):
     click('Continue')
     click('Use planner without AI')
     assert saved()['tasks']==[]
-    expect(page.locator('canvas.scenery')).to_have_count(1)
+    expect(page.locator('canvas.scenery')).to_have_count(0)
     expect(page.locator('html')).to_have_attribute('data-theme','Graphite')
     click('Memory')
     capture('My city is Pune','fact')
@@ -74,12 +75,33 @@ def run(page,address):
         return page.evaluate('''() => ['--bg','--panel','--ink','--accent'].map(
             key => getComputedStyle(document.documentElement).getPropertyValue(key))''')
     original = palette()
+    page.get_by_role('combobox',name='Home theme').select_option('Weather')
     page.get_by_role('combobox',name='Home weather').select_option('Snow')
     assert palette() == original
     page.get_by_role('combobox',name='App theme').select_option('Forest')
     click('Close')
     click('Now')
     assert saved()['prefs']['theme']=='Forest'
+    def home_colors():
+        return page.locator('main').evaluate('''el => ['--bg','--panel','--ink','--accent'].map(
+            key => getComputedStyle(el).getPropertyValue(key))''')
+    fixed = palette()
+    day = home_colors()
+    assert day != fixed
+    page.clock.fast_forward(12*3600*1000)
+    expect(page.locator('.weatherHome.night')).to_have_count(1)
+    night = home_colors()
+    assert night != day and palette() == fixed
+    command('Appearance')
+    assert page.locator('dialog').evaluate("el => getComputedStyle(el).getPropertyValue('--bg')")==fixed[0]
+    page.get_by_role('combobox',name='Home weather').select_option('Rain')
+    assert home_colors() != night
+    page.get_by_role('combobox',name='Home theme').select_option('Match app')
+    assert home_colors()==fixed
+    expect(page.locator('canvas.scenery')).to_have_count(0)
+    page.get_by_role('combobox',name='Home theme').select_option('Weather')
+    click('Close')
+    page.clock.fast_forward(12*3600*1000)
     click('Add task')
     page.get_by_label('Task name').fill('Draft report')
     page.get_by_text('Priorities, dependencies & steps',exact=False).click()
@@ -146,7 +168,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
-        page = browser.new_page(viewport={'width':390,'height':844})
+        page = browser.new_page(timezone_id='UTC',viewport={'width':390,'height':844})
         if args.apk:
             check_apk(page, args.apk)
         else:

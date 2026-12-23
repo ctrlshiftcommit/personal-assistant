@@ -71,7 +71,7 @@ export const defaults = {
   density: 100,
   orb: 0,
   weather: 'Clear',
-  sky: 'Time and weather',
+  sky: 'Match app',
   latitude: '',
   longitude: '',
   southern: false,
@@ -211,6 +211,9 @@ export function migrate(old: Data): Data {
     prefs: { ...defaults, ...old.prefs },
     phone: { ...phones, ...old.phone },
   }
+  // Both former weather modes now follow the local clock.
+  if (updated.prefs.sky === 'Time and weather') updated.prefs.sky = 'Weather'
+  if (updated.prefs.sky !== 'Weather') updated.prefs.sky = defaults.sky
   if (updated.prefs.theme === 'Midnight') updated.prefs.theme = defaults.theme
   if (
     !updated.entries.every(

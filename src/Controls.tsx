@@ -153,29 +153,29 @@ export function Links({
 export function Appearance({ s, patch }: Shared) {
   const p = s.prefs
   const set = (v: Partial<Prefs>) => patch({ prefs: { ...p, ...v } })
+  const weatherHome = p.sky === 'Weather'
+  const labels: Record<string, string> = {
+    Graphite: 'Graphite · Dark',
+    OLED: 'OLED · Black',
+    Paper: 'Paper · Light',
+    Monochrome: 'Monochrome · Black and white',
+    Weather: 'Weather · Day and night',
+  }
+  const picker = (key: 'theme' | 'sky' | 'weather' | 'font', label: string) => (
+    <label>
+      {label}
+      <select value={p[key]} onChange={(e) => set({ [key]: e.target.value })}>
+        {options[key].map((x) => (
+          <option key={x} value={x}>
+            {labels[x] || x}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
   return (
     <div className="fields">
-      <small>
-        Time and weather only affect the landscape on Now. Your app theme stays
-        the same until you change it.
-      </small>
-      {(['theme', 'font', 'sky', 'weather'] as const).map((k) => (
-        <label key={k}>
-          {
-            {
-              theme: 'App theme',
-              font: 'Font',
-              sky: 'Home landscape changes with',
-              weather: 'Home weather',
-            }[k]
-          }
-          <select value={p[k]} onChange={(e) => set({ [k]: e.target.value })}>
-            {options[k].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
-      ))}
+      {picker('theme', 'App theme')}
       {p.theme === 'Custom' && (
         <div className="pair">
           {(['accent', 'background'] as const).map((k) => (
@@ -190,7 +190,13 @@ export function Appearance({ s, patch }: Shared) {
           ))}
         </div>
       )}
-      {p.weather === 'Live' && (
+      {picker('sky', 'Home theme')}
+      <small>
+        Weather changes the entire Now page with local time and conditions.
+        Other screens keep your app theme.
+      </small>
+      {weatherHome && picker('weather', 'Home weather')}
+      {weatherHome && p.weather === 'Live' && (
         <>
           <small>
             Enter approximate coordinates. Live mode sends them to Open-Meteo
@@ -209,14 +215,17 @@ export function Appearance({ s, patch }: Shared) {
           </div>
         </>
       )}
-      <label className="switch">
-        <input
-          type="checkbox"
-          checked={p.southern}
-          onChange={() => set({ southern: !p.southern })}
-        />
-        Southern hemisphere seasons on Now
-      </label>
+      {weatherHome && (
+        <label className="switch">
+          <input
+            type="checkbox"
+            checked={p.southern}
+            onChange={() => set({ southern: !p.southern })}
+          />
+          Southern hemisphere seasons on Now
+        </label>
+      )}
+      {picker('font', 'Font')}
       {(
         [
           ['size', 80, 135, 5],
@@ -240,6 +249,8 @@ export function Appearance({ s, patch }: Shared) {
         onClick={() =>
           set({
             theme: defaults.theme,
+            sky: defaults.sky,
+            weather: defaults.weather,
             font: 'Sans',
             size: 100,
             spacing: 0,

@@ -49,7 +49,7 @@ body {
     .check,
     nav,
     .progress
-  ) {
+  ):where(:not(.weatherHome *)) {
   filter: grayscale(1);
 }
 [data-theme='Custom'] {
@@ -58,7 +58,9 @@ body {
   --tint: var(--border);
 }
 [data-theme='Paper']
-  :is(.primary, .chips [aria-pressed='true'], .composer button) {
+  :is(.primary, .chips [aria-pressed='true'], .composer button):where(
+    :not(.weatherHome *)
+  ) {
   color: white;
 }
 [data-theme='Paper']
@@ -72,7 +74,7 @@ body {
     .link,
     .icon,
     button:hover
-  ) {
+  ):where(:not(.weatherHome *)) {
   color: var(--ink);
 }
 [data-theme='Paper']
@@ -87,28 +89,16 @@ body {
     nav,
     .nudge,
     .bubble.user p
-  ) {
+  ):where(:not(.weatherHome *)) {
   background: #fff;
   color: var(--ink);
   border-color: var(--border);
 }
-[data-theme='Paper'] .coachCard p,
-[data-theme='Paper'] nav button,
-[data-theme='Paper'] .tools button {
+[data-theme='Paper'] nav button {
   color: var(--ink);
 }
-[data-theme='Paper'] header:has(+ .home) :is(.brand, .tools button),
-[data-theme='Paper'] .hero,
 [data-theme='Paper'] .focus {
   color: #fff;
-}
-@media (min-width: 761px) {
-  [data-theme='Paper'] header:has(+ .home) nav {
-    background: transparent;
-  }
-  [data-theme='Paper'] header:has(+ .home) nav button {
-    color: white;
-  }
 }
 .row {
   min-height: calc(86px * var(--density));
@@ -129,8 +119,11 @@ body {
 .forecast {
   position: absolute;
   right: 7%;
-  top: calc(var(--hero) - 40px);
-  color: #fff;
+  top: calc(var(--hero) - 32px);
+  color: var(--ink);
+  background: var(--bg);
+  border-radius: 4px;
+  padding: 1px 5px;
 }
 .inline,
 .chips,

@@ -2,7 +2,7 @@
 
 ## Project state
 
-The 0.27 preview builds on 0.26 commit `084a5d1`. It uses the Graphite palette and keeps weather and time effects on the Now landscape. The original local v0.23 code at `463d844` was unavailable. Preserve the existing preview application ID and signing setup. Check [the feature guide](features.md) for paths and limitations across all 90 roadmap entries.
+The 0.28 preview builds on 0.27 commit `8ee89ea`. The optional Weather home theme combines weather and time across the entire Now page. Other screens and dialogs use the selected fixed app theme. The original local v0.23 code at `463d844` was unavailable. Preserve the existing preview application ID and signing setup. Check [the feature guide](features.md) for paths and limitations across all 90 roadmap entries.
 
 See the README for setup, privacy, build and testing details. Keep local screenshots out of version control.
 

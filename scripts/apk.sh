@@ -19,7 +19,7 @@ key="${LUMA_DEBUG_KEY:-$out/debug.keystore}"
 if [[ ! -f "$key" ]]; then
   keytool -genkeypair -keystore "$key" -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
 fi
-apk="$out/Luma-0.27-preview.apk"
+apk="$out/Luma-0.28-preview.apk"
 "$tools/apksigner" sign --ks "$key" --ks-pass pass:android --out "$apk" "$work/aligned.apk"
 "$tools/apksigner" verify --verbose "$apk"
 "$tools/aapt" dump badging "$apk" | grep -E '^(package|sdkVersion|targetSdkVersion|launchable-activity)'

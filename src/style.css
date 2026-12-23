@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  /* Graphite is the stable default. Scene colors stay inside the home canvas. */
+  /* Graphite is the stable default. Weather colors are scoped to the Now page. */
   --bg: #121414;
   --panel: #1e2121;
   --ink: #f5f6f3;

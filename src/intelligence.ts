@@ -162,7 +162,7 @@ export const options: Record<string, readonly string[]> = {
   mode: modes,
   font: ['Sans', 'Serif', 'System', 'Mono'],
   weather: ['Clear', 'Cloudy', 'Rain', 'Storm', 'Snow', 'Live'],
-  sky: ['Time', 'Weather', 'Time and weather'],
+  sky: ['Match app', 'Weather'],
 }
 export function modelSetting(s: Data, answer: string, today: string) {
   const task = answer
@@ -260,6 +260,8 @@ export function command(
       true,
     )
   const setting = text
+    .replace(/\bhome theme\b/i, 'sky')
+    .replace(/\btheme (?:to )?weather$/i, 'sky to Weather')
     .replace(/\bfont size\b/i, 'size')
     .replace(/\bauto focus\b/i, 'autofocus')
     .replace(/\bcoaching mode\b/i, 'mode')
@@ -283,7 +285,12 @@ export function command(
     )
       return say({}, 'Choose on or off.')
     const bool = /^(on|true|enable|yes)$/i.test(value)
-    const reply = 'Change ' + field + ' to ' + value + '?'
+    const reply =
+      'Change ' +
+      (field === 'sky' ? 'home theme' : field) +
+      ' to ' +
+      value +
+      '?'
     if (slider && +value >= 0 && +value <= 100)
       return say(
         { personality: { ...s.personality, [slider]: +value } },

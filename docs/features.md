@@ -1,4 +1,4 @@
-# Luma 0.27 feature guide
+# Luma 0.28 feature guide
 
 This guide maps the supplied roadmap to the preview. Descriptions cover the implemented scope. Device permissions, speech services and external AI providers need separate runtime checks.
 
@@ -7,7 +7,7 @@ This guide maps the supplied roadmap to the preview. Descriptions cover the impl
 | 01 | Living home screen | Now shows time-aware scenery, daily completion and a current priority. |
 | 02 | Animated AI presence | Coach shows an animated orb for input, replies and speech. |
 | 03 | Timeline navigation | Timeline has a month grid, selected day and scrollable three-day agenda. |
-| 04 | Dynamic backgrounds | Appearance provides time, season, simulated or live weather, a rain or snow character and an approximate astronomical phase based on a mean lunar month. |
+| 04 | Dynamic backgrounds | Home theme → Weather combines four local time periods with five simulated or live conditions across the full Now page. Match app removes the landscape and uses the fixed app palette. |
 | 05 | Gesture navigation | Swipe between dates in Timeline, swipe tasks right and long-press to edit. |
 | 06 | Custom themes | Appearance has five presets and custom background and accent colors. |
 | 07 | Micro-interactions | Task completion animates, updates progress and requests vibration where available. |

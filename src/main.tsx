@@ -772,9 +772,8 @@ function App() {
       })}
     </nav>
   )
-  return (
+  const page = (
     <>
-      {tab === 'Now' && <Scene phase={phase} p={s.prefs} />}
       <header>
         <div className="inline">
           <button
@@ -978,6 +977,19 @@ function App() {
           />
         )}
       </main>
+    </>
+  )
+  return (
+    <>
+      {tab !== 'Now' ? (
+        page
+      ) : s.prefs.sky === 'Weather' ? (
+        <Scene phase={phase} p={s.prefs}>
+          {page}
+        </Scene>
+      ) : (
+        <div className="fixedHome">{page}</div>
+      )}
       {notice && (
         <div className="toast" role="status">
           {notice}

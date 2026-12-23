@@ -305,3 +305,21 @@ test('Graphite replaces Midnight without changing custom colors or home weather'
     })
   }
 })
+
+test('Home weather follows the clock independently of the fixed app theme', () => {
+  const s = createData(new Date('2026-05-02T09:00:00'))
+  assert.equal(s.prefs.sky, 'Match app')
+  for (const sky of ['Weather', 'Time and weather', 'Time', 'Match app']) {
+    const prefs = { ...s.prefs, theme: 'Paper', sky, weather: 'Storm' }
+    const next = migrate({ ...s, prefs })
+    assert.equal(next.prefs.sky, /weather/i.test(sky) ? 'Weather' : 'Match app')
+    assert.equal(next.prefs.theme, 'Paper')
+    assert.equal(next.prefs.weather, 'Storm')
+  }
+  for (const msg of ['Set theme to Weather', 'Set home theme to Weather']) {
+    const request = command(s, msg, '2026-05-02')
+    assert.equal(request.confirm, true)
+    assert.equal(request.change.prefs.sky, 'Weather')
+    assert.equal(request.change.prefs.theme, s.prefs.theme)
+  }
+})

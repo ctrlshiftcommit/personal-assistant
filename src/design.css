@@ -77,7 +77,51 @@ button:hover {
   background: none;
   color: var(--ink);
 }
-header:has(+ .home) :is(.tools .icon, .menuToggle, .brand) {
+.fixedHome .hero {
+  height: auto;
+  padding: 24px 0 34px;
+}
+.fixedHome .hero :is(.date, h1, .progress) {
+  color: var(--ink);
+  text-shadow: none;
+}
+.fixedHome .progress > span {
+  background: var(--border);
+}
+.weatherHome {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+.weatherHome.day {
+  color-scheme: light;
+  --ink: #192534;
+  --muted: #465366;
+  --border: #162c4938;
+  --on-accent: #fff;
+  --danger: #982d36;
+  --warning: #894313;
+}
+.weatherHome.night {
+  color-scheme: dark;
+  --ink: #f8f8ff;
+  --muted: #c0c7d8;
+  --border: #d5e3ff35;
+  --on-accent: #12172b;
+  --danger: #ffa49e;
+  --warning: #ffb47a;
+}
+.weatherHome .symbol,
+[data-theme='Paper'] .fixedHome .symbol {
+  color: var(--accent);
+}
+.weatherHome.day .brand svg,
+.weatherHome.day .progress span span {
+  --accent: #fff;
+}
+.weatherHome header :is(.tools .icon, .menuToggle, .brand) {
   color: #fff;
 }
 .tools .icon:hover,

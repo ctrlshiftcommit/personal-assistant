@@ -1,11 +1,59 @@
 import { useState, useRef, useEffect } from 'react'
 
 import type { Prefs } from './schema'
-export function Scene({ phase, p }: { phase: string; p: Prefs }) {
-  const [live, report] = useState('')
-  const enabled = p.sky !== 'Time' && p.weather === 'Live'
-  const weather = p.sky === 'Time' ? 'Clear' : enabled ? live : p.weather
-  const actual = p.sky === 'Weather' ? 'afternoon' : phase
+type Phase = 'morning' | 'afternoon' | 'evening' | 'night'
+type Condition = 'Clear' | 'Cloudy' | 'Rain' | 'Storm' | 'Snow'
+// Background, raised surface and action color. The same condition drives the art.
+const palettes: Record<Condition, Record<Phase, [string, string, string]>> = {
+  Clear: {
+    morning: ['#fff3e5', '#f9e3d1', '#98431e'],
+    afternoon: ['#e7f5fc', '#d4eaf8', '#125b85'],
+    evening: ['#321f31', '#482e40', '#ffb994'],
+    night: ['#13152e', '#252847', '#b9bbff'],
+  },
+  Cloudy: {
+    morning: ['#f3efea', '#e6dfdb', '#754f44'],
+    afternoon: ['#e9eff3', '#d5e0e8', '#38576f'],
+    evening: ['#2b2733', '#423c4b', '#efbed5'],
+    night: ['#171c2a', '#2a3142', '#bfcdeb'],
+  },
+  Rain: {
+    morning: ['#e4f3ee', '#cde7e1', '#15605d'],
+    afternoon: ['#dceff4', '#c4e2eb', '#095974'],
+    evening: ['#1e2a3f', '#303d54', '#a8d8ff'],
+    night: ['#0d1d30', '#192f48', '#87d4fc'],
+  },
+  Storm: {
+    morning: ['#eeeaf5', '#e0d9ee', '#594578'],
+    afternoon: ['#e0e5f5', '#cdd6ee', '#364b8e'],
+    evening: ['#282139', '#3e3452', '#e5bcff'],
+    night: ['#13172b', '#242c47', '#a8beff'],
+  },
+  Snow: {
+    morning: ['#fff9f7', '#f5eaf1', '#874866'],
+    afternoon: ['#f6fbff', '#e3f0fa', '#365883'],
+    evening: ['#293045', '#39445e', '#d0dcff'],
+    night: ['#182839', '#2b4056', '#bef0ff'],
+  },
+}
+export function Scene({
+  phase,
+  p,
+  children,
+}: {
+  phase: Phase
+  p: Prefs
+  children: React.ReactNode
+}) {
+  const [live, report] = useState<Condition>()
+  const enabled = p.weather === 'Live'
+  const weather = enabled ? live || 'Clear' : p.weather
+  const [background, panel, accent] = (
+    Object.hasOwn(palettes, weather)
+      ? palettes[weather as Condition]
+      : palettes.Clear
+  )[phase]
+  const day = phase === 'morning' || phase === 'afternoon'
   const season = Math.floor(
     ((new Date().getMonth() + 1 + (p.southern ? 6 : 0)) % 12) / 3,
   )
@@ -16,7 +64,7 @@ export function Scene({ phase, p }: { phase: string; p: Prefs }) {
       !p.longitude ||
       !(Math.abs(+p.latitude) <= 90 && Math.abs(+p.longitude) <= 180)
     ) {
-      report('')
+      report(undefined)
       return
     }
     const controller = new AbortController()
@@ -31,6 +79,7 @@ export function Scene({ phase, p }: { phase: string; p: Prefs }) {
           { signal: controller.signal },
         )
         const code = (await r.json()).current.weather_code
+        if (!r.ok || !Number.isInteger(code)) throw Error()
         report(
           code >= 95
             ? 'Storm'
@@ -43,7 +92,7 @@ export function Scene({ phase, p }: { phase: string; p: Prefs }) {
                   : 'Clear',
         )
       } catch {
-        if (!controller.signal.aborted) report('')
+        if (!controller.signal.aborted) report(undefined)
       }
     }
     void fetchWeather()
@@ -58,20 +107,31 @@ export function Scene({ phase, p }: { phase: string; p: Prefs }) {
   useEffect(() => {
     const canvas = ref.current!
     const observer = new ResizeObserver(() =>
-      paint(canvas, actual, weather, season, p.southern),
+      paint(canvas, phase, weather, season, p.southern),
     )
     observer.observe(canvas)
     return () => observer.disconnect()
-  }, [actual, weather, season, p.southern])
+  }, [phase, weather, season, p.southern])
   return (
-    <>
+    <div
+      className={'weatherHome ' + (day ? 'day' : 'night')}
+      style={
+        {
+          '--bg': background,
+          '--panel': panel,
+          '--accent': accent,
+          '--tint': accent + '1c',
+        } as React.CSSProperties
+      }
+    >
       <canvas className="scenery" ref={ref} aria-hidden="true" />
       {enabled && (
         <small className="forecast">
           {live || 'Weather unavailable'} · Open-Meteo
         </small>
       )}
-    </>
+      {children}
+    </div>
   )
 }
 
@@ -435,9 +495,7 @@ function paint(
   const fade = c.createLinearGradient(0, 0, 0, h)
   fade.addColorStop(0, '#0c0e20a3')
   fade.addColorStop(0.32, '#12141400')
-  fade.addColorStop(0.695, '#12141400')
-  fade.addColorStop(0.9, '#121414c9')
-  fade.addColorStop(1, '#121414')
+  // The CSS mask blends the shoreline into the active home background.
   rect(fade)
   const data = c.getImageData(0, 0, el.width, el.height)
   for (let i = 0; i < data.data.length; i += 4) {
