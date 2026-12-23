@@ -10,7 +10,7 @@ import {
   noKey,
   validateEndpoint,
 } from './transport'
-import { ArrowRight, Check, ChevronLeft, Mark } from './icons'
+import { ArrowRight, Check, ChevronLeft } from './icons'
 
 export function Tone({
   s,
@@ -431,9 +431,7 @@ export function Setup({
             />
           ))}
         </svg>
-        <div className="brand">
-          <Mark size={32} /> Luma
-        </div>
+        <div className="brand">Luma</div>
       </div>
       <main key={step}>
         <div className="between setupProgress">

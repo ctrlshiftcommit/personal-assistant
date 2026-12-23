@@ -36,6 +36,7 @@ def run(page,address):
         click('Save '+kind)
 
     expect(page.locator('canvas.scenery')).to_have_count(0)
+    expect(page.locator('.brand svg')).to_have_count(0)
     click('Continue')
     click('Continue')
     click('Use planner without AI')
@@ -88,6 +89,17 @@ def run(page,address):
     fixed = palette()
     day = home_colors()
     assert day != fixed
+    expect(page.locator('header .brand')).to_have_text('Luma')
+    expect(page.locator('header .brand svg')).to_have_count(0)
+    for width, height in [(320,568), (430,932), (1280,800)]:
+        page.set_viewport_size({'width':width,'height':height})
+        scene = page.locator('canvas.scenery').bounding_box()
+        panel = page.locator('.home > .columns').bounding_box()
+        assert scene['height'] >= height/2
+        assert height/2 <= panel['y'] < scene['height'], (width, panel, scene)
+        assert page.locator('.home > .columns').evaluate(
+            'el => getComputedStyle(el).backdropFilter.includes("blur")')
+    page.set_viewport_size({'width':390,'height':844})
     page.clock.fast_forward(12*3600*1000)
     expect(page.locator('.weatherHome.night')).to_have_count(1)
     night = home_colors()

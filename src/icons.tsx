@@ -1,22 +1,7 @@
 import type { SVGProps } from 'react'
 
-// Luma's folded horizon. Paths share a 24-unit grid and diagonal cut terminals.
+// Paths share a 24-unit grid and diagonal cut terminals.
 type Props = SVGProps<SVGSVGElement> & { size?: number }
-export function Mark({ size = 28, ...props }: Props) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      fill="currentColor"
-      aria-hidden
-      {...props}
-    >
-      <path d="M1 24 13 3H19L7 24Z M11 24 21 7 24 12 17 24Z M21 24 26 16 31 24Z" />
-      <path opacity=".62" d="M1 27H31L27 30H5Z" />
-    </svg>
-  )
-}
 function glyph(path: string) {
   return function Icon({ size = 22, ...props }: Props) {
     return (

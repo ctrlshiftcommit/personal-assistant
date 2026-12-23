@@ -1,10 +1,10 @@
 # Luma
 
-Luma is a personal planner and accountability coach. This 0.28 preview uses a bundled React interface on Android and the web. It updates the standalone 0.27 preview. The original local v0.23 source and its signing setup were unavailable in this checkout.
+Luma is a personal planner and accountability coach. This 0.29 preview uses a bundled React interface on Android and the web. It updates the standalone 0.28 preview. The original local v0.23 source and its signing setup were unavailable in this checkout.
 
 ## Appearance
 
-In **Settings → Appearance**, choose a fixed **App theme** such as Graphite (dark), OLED (black) or Paper (light). Choose **Home theme → Match app** for the same colors throughout, or **Weather · Day and night** to change the entire Now page with local time and conditions. The background, task list, buttons and landscape update together. Other screens and dialogs keep the app theme.
+In **Settings → Appearance**, choose a fixed **App theme** such as Graphite (dark), OLED (black) or Paper (light). Choose **Home theme → Match app** for the same colors throughout, or **Weather · Day and night** to change the entire Now page with local time and conditions. The landscape fills the top half of the screen and continues behind a frosted task list. The background, buttons and landscape update together. Other screens and dialogs keep the app theme.
 
 **Home weather** lets you choose a condition or use Live with approximate coordinates. Live requests an Open-Meteo forecast while Now is open and refreshes hourly. If unavailable, Now uses clear skies and the current time. Fresh installs start on Match app. Existing Weather and Time and weather preferences upgrade to the combined Weather mode. Time alone upgrades to Match app.
 
@@ -47,8 +47,8 @@ Run `npm test` for logic tests. After building, run `python tests/smoke.py` and 
 
 To exercise the Android transport on the JVM, run `javac -d build/java-tests android/ProviderHttp.java tests/ProviderHttpTest.java`, then `java -cp build/java-tests dev.luma.companion.preview.ProviderHttpTest`.
 
-For Android, set `ANDROID_HOME` to an SDK with platform 35 and Build Tools 35.0.0. Set `BUILD_TOOLS_VERSION` if your directory name differs. Use JDK 21, Bash and zip. Run `npm run apk` to compile, align, sign and verify `build/Luma-0.28-preview.apk`. The app needs Android 8 or later with an up-to-date System WebView. Android 10 or newer is needed for the biometric prompt. Older devices use credential verification.
+For Android, set `ANDROID_HOME` to an SDK with platform 35 and Build Tools 35.0.0. Set `BUILD_TOOLS_VERSION` if your directory name differs. Use JDK 21, Bash and zip. Run `npm run apk` to compile, align, sign and verify `build/Luma-0.29-preview.apk`. The app needs Android 8 or later with an up-to-date System WebView. Android 10 or newer is needed for the biometric prompt. Older devices use credential verification.
 
-Run `python tests/flows.py --apk build/Luma-0.28-preview.apk` to exercise the packaged web files in Chromium. This checks offline asset loading, including the on-demand OCR module. Test the Android UI and device integrations separately.
+Run `python tests/flows.py --apk build/Luma-0.29-preview.apk` to exercise the packaged web files in Chromium. This checks offline asset loading, including the on-demand OCR module. Test the Android UI and device integrations separately.
 
 The generated debug signing key stays outside version control. Retain it privately for future preview updates. A fresh checkout generates a different key. Use a separate release signing process for distribution. Dependencies and third-party notices are listed in [NOTICE.txt](NOTICE.txt).

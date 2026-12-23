@@ -461,7 +461,7 @@ function paint(
       }
     }
     c.save()
-    c.translate(w * 0.81, h * 0.78)
+    c.translate(w * (mobile ? 0.77 : 0.81), h * 0.78)
     c.scale(mobile ? 0.78 : 1, mobile ? 0.78 : 1)
     c.fillStyle = '#161629'
     c.fillRect(-6, -30, 5, 30)

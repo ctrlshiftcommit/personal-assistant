@@ -118,12 +118,10 @@ body {
 }
 .forecast {
   position: absolute;
-  right: 7%;
-  top: calc(var(--hero) - 32px);
-  color: var(--ink);
-  background: var(--bg);
-  border-radius: 4px;
-  padding: 1px 5px;
+  left: max(7%, (100% - 1120px) / 2);
+  top: calc(var(--hero) - 36px);
+  color: white;
+  text-shadow: 0 1px 5px #070d21;
 }
 .inline,
 .chips,
@@ -365,8 +363,9 @@ details p {
     padding: 8px 12px;
   }
   .forecast {
-    top: calc(var(--hero) - 25px);
-    font-size: 10px;
+    left: 22px;
+    top: calc(var(--hero) - 32px);
+    font-size: 11px;
   }
   .nudge {
     flex-wrap: wrap;

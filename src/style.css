@@ -12,7 +12,6 @@
   --warning: #ffb47a;
   --danger: #ffa49e;
   --serif: 'Source Serif 4 Variable', Georgia, serif;
-  --hero: clamp(376px, 44vh, 475px);
   font-family: 'DM Sans Variable', sans-serif;
   background: var(--bg);
   color: var(--ink);
@@ -134,10 +133,6 @@ header {
   letter-spacing: -0.05em;
   gap: 9px;
 }
-.brand svg {
-  color: var(--accent);
-  filter: drop-shadow(0 0 9px var(--tint));
-}
 nav {
   gap: clamp(20px, 3.15vw, 50px);
   position: absolute;
@@ -199,9 +194,9 @@ nav button[aria-current] svg {
 .scenery {
   position: absolute;
   width: 100%;
-  height: var(--hero);
-  -webkit-mask-image: linear-gradient(#000 72%, transparent);
-  mask-image: linear-gradient(#000 72%, transparent);
+  height: calc(var(--hero) * 1.23);
+  -webkit-mask-image: linear-gradient(#000 82%, transparent);
+  mask-image: linear-gradient(#000 82%, transparent);
   inset: 0 0 auto;
   pointer-events: none;
 }
@@ -210,7 +205,6 @@ main {
   animation: arrive 0.32s ease;
 }
 .hero {
-  height: calc(var(--hero) - 86px);
   display: flex;
   align-items: flex-start;
   flex-direction: column;
@@ -843,9 +837,6 @@ textarea {
   }
 }
 @media (max-width: 760px) {
-  :root {
-    --hero: 335px;
-  }
   header {
     height: 68px;
   }
@@ -856,9 +847,6 @@ textarea {
   .brand {
     font-size: 26px;
     gap: 6px;
-  }
-  .brand svg {
-    width: 31px;
   }
   .tools {
     gap: 9px;
@@ -904,7 +892,6 @@ textarea {
     gap: 24px;
   }
   .hero {
-    height: calc(var(--hero) - 68px);
     padding-bottom: 22px;
   }
   .hero h1 {

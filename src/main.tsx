@@ -1,7 +1,7 @@
 import { Setup } from './Setup'
 import { route } from './intelligence'
 import { stored, remember } from './transport'
-import { Mark, Menu, VoiceMark, ChevronLeft } from './icons'
+import { Menu, VoiceMark, ChevronLeft } from './icons'
 import { Chat, Studio, Models } from './Chat'
 import { Planner, Goals } from './Planner'
 import { Library, Capture } from './Memory'
@@ -784,7 +784,6 @@ function App() {
             <Menu />
           </button>
           <button className="brand" onClick={() => go('Now')}>
-            <Mark />
             Luma
           </button>
         </div>
